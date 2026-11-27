@@ -115,7 +115,19 @@ mark{background:none;color:var(--accent);font-weight:700}
 .q .opts button{flex:1 1 120px;min-height:46px;border-radius:11px;border:1.5px solid var(--line);background:var(--paper);padding:8px 10px;font-weight:700}
 .q .opts button.right{border-color:var(--green);background:var(--green-soft);color:var(--green)}
 .q .opts button.wrong{border-color:var(--red);background:var(--red-soft);color:var(--red)}
-.q .why{font-size:.92rem;color:var(--muted)}
+.q .why{font-size:.95rem;color:var(--muted)}
+.q .why .okc{color:var(--green)} .q .why .koc{color:var(--red)}
+.qhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.tab{font-variant-numeric:tabular-nums;font-size:.88rem}
+.qtext{font-size:1.15rem;line-height:1.5}
+.qtext.src{padding:10px 12px;border-radius:10px;background:var(--red-soft)}
+.blank{color:var(--accent);letter-spacing:.05em}
+.kind{align-self:flex-start;font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
+.kind.saisie,.kind.corrige{background:var(--red-soft);color:var(--red)}
+.typed{width:100%;font:inherit;font-size:18px;padding:12px 14px;border-radius:11px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);resize:vertical}
+.typed:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.typed.right{border-color:var(--green);background:var(--green-soft)}
+.typed.wrong{border-color:var(--red);background:var(--red-soft)}
 .score{display:flex;align-items:center;gap:14px;padding:16px;border-radius:var(--r);background:var(--accent-soft)}
 .score .big{font-family:var(--f-display);font-size:2rem;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
 
@@ -314,7 +326,19 @@ r1:{
     {q:"La bibliothèque ___ nous révisons ferme à 20 h.",o:["ou","où"],a:1,why:"Il s'agit d'un lieu ; « ou bien » ne fonctionne pas."},
     {q:"Les candidats ___ rendu leur dossier à temps.",o:["on","ont"],a:1,why:"« Les candidats avaient rendu » → ont."},
     {q:"Grâce ___ ce stage, il ___ trouvé un emploi.",o:["à … a","a … à","à … à"],a:0,why:"« grâce à » est une expression figée ; « il avait trouvé » → a."},
-    {q:"Voulez-vous rédiger en français ___ en anglais ?",o:["ou","où"],a:0,why:"C'est un choix : « ou bien en anglais »."}
+    {q:"Voulez-vous rédiger en français ___ en anglais ?",o:["ou","où"],a:0,why:"C'est un choix : « ou bien en anglais »."},
+    {q:"Il ___ toujours voulu travailler ___ l'étranger.",o:["a … à","à … a","a … a"],a:0,why:"« Il avait toujours voulu » → a ; « travailler avait l'étranger » est impossible → à."},
+    {q:"C'est un étudiant sérieux ___ motivé.",o:["et","est"],a:0,why:"On ajoute une qualité : « sérieux, et puis motivé »."},
+    {q:"___ dit souvent que la réussite dépend du travail.",o:["On","Ont"],a:0,why:"C'est le sujet du verbe : « Il dit souvent… » → on."},
+    {q:"Je ne sais plus ___ j'ai rangé mes notes de cours.",o:["ou","où"],a:1,why:"Il s'agit d'un lieu : « ou bien » ne fonctionne pas."},
+    {t:"saisie",q:"Le mémoire ___ prêt depuis lundi.",a:["est"],why:"« Le mémoire était prêt » → est."},
+    {t:"saisie",q:"Ils ___ obtenu une bourse d'études.",a:["ont"],why:"« Ils avaient obtenu » → ont."},
+    {t:"saisie",q:"Le jour ___ j'ai passé mon oral, il pleuvait.",a:["où"],why:"« où » indique ici un moment ; « ou bien » est impossible."},
+    {t:"saisie",q:"Cette réforme ___ des conséquences sur les étudiants.",a:["a"],why:"« Cette réforme avait des conséquences » → a."},
+    {t:"saisie",q:"Elle travaille ___ temps partiel.",a:["à"],why:"« travaille avait temps partiel » est impossible → à."},
+    {t:"corrige",src:"Il à réussi son examen et il est content.",a:["Il a réussi son examen et il est content."],why:"« Il avait réussi » → a. Le reste de la phrase était juste."},
+    {t:"corrige",src:"Les professeurs on expliqué la règle.",a:["Les professeurs ont expliqué la règle."],why:"« Les professeurs avaient expliqué » → ont."},
+    {t:"corrige",src:"Ou se trouve la salle de cours ?",a:["Où se trouve la salle de cours ?"],why:"On demande un lieu : où, avec l'accent."}
   ]},
 r2:{
   regle:`<p>Les verbes en <b>-er</b> (travailler, réviser, analyser…) se terminent à l'oral par le même son [e], mais ils s'écrivent de trois façons.</p>
@@ -338,7 +362,19 @@ r2:{
     {q:"Elle est venue pour ___ ses résultats.",o:["consulter","consulté"],a:0,why:"Après « pour » → infinitif (pour vendre)."},
     {q:"Le dossier ___ hier est incomplet.",o:["envoyer","envoyé"],a:1,why:"Employé comme adjectif : « le dossier vendu hier »."},
     {q:"Vous ___ trop vite : relisez-vous.",o:["parler","parlé","parlez"],a:2,why:"Le sujet est « vous » : « vous vendez »."},
-    {q:"Je commence à ___ cette règle.",o:["maîtriser","maîtrisé"],a:0,why:"Après la préposition « à » → infinitif (à vendre)."}
+    {q:"Je commence à ___ cette règle.",o:["maîtriser","maîtrisé"],a:0,why:"Après la préposition « à » → infinitif (à vendre)."},
+    {q:"Les étudiants vont ___ leur mémoire demain.",o:["présenter","présenté","présentez"],a:0,why:"Après « aller » → infinitif : « ils vont vendre »."},
+    {q:"Le sujet ___ en cours était difficile.",o:["aborder","abordé"],a:1,why:"Employé comme adjectif : « le sujet vendu en cours »."},
+    {q:"Sans ___, il a rendu sa copie.",o:["hésiter","hésité"],a:0,why:"Après « sans » → infinitif : « sans vendre »."},
+    {q:"Avez-vous ___ votre inscription ?",o:["validé","valider","validez"],a:0,why:"Après « avoir » → participe passé : « avez-vous vendu »."},
+    {t:"saisie",q:"Nous devons ___ ce texte avant jeudi. (résumer)",a:["résumer"],why:"Après « devoir » → infinitif : « nous devons vendre »."},
+    {t:"saisie",q:"J'ai ___ mon dossier de candidature. (envoyer)",a:["envoyé"],why:"Après « avoir » → participe passé : « j'ai vendu »."},
+    {t:"saisie",q:"Vous ___ souvent en retard. (arriver)",a:["arrivez"],why:"Le sujet est « vous » : « vous vendez »."},
+    {t:"saisie",q:"Le document ___ par le professeur est en ligne. (déposer)",a:["déposé"],why:"Employé comme adjectif : « le document vendu »."},
+    {t:"saisie",q:"Elle a décidé de ___ ses études. (continuer)",a:["continuer"],why:"Après « de » → infinitif : « décidé de vendre »."},
+    {t:"corrige",src:"Il faut travaillé régulièrement.",a:["Il faut travailler régulièrement."],why:"« Il faut vendre » → infinitif en -er."},
+    {t:"corrige",src:"J'ai commencer mon stage lundi.",a:["J'ai commencé mon stage lundi."],why:"« J'ai vendu » → participe passé en -é."},
+    {t:"corrige",src:"Pour réussir, il faut bien organisé son temps.",a:["Pour réussir, il faut bien organiser son temps."],why:"« Il faut bien vendre » → infinitif en -er."}
   ]},
 r3:{
   regle:`<p>Le participe passé employé dans un temps composé s'accorde différemment selon l'auxiliaire.</p>
@@ -366,7 +402,19 @@ r3:{
     {q:"Les copies qu'elles ont ___ étaient soignées.",o:["rendu","rendues"],a:1,why:"Le COD « que » (= les copies) est placé avant : accord au féminin pluriel."},
     {q:"Ces règles, je les ai enfin ___.",o:["compris","comprises"],a:1,why:"« les » (= ces règles) est placé avant : accord."},
     {q:"La conférence que nous avons ___ était passionnante.",o:["suivi","suivie"],a:1,why:"« que » reprend « la conférence », placé avant : accord au féminin."},
-    {q:"Mes amis sont ___ au concours.",o:["reçu","reçus"],a:1,why:"Avec être, accord avec « mes amis » (masculin pluriel)."}
+    {q:"Mes amis sont ___ au concours.",o:["reçu","reçus"],a:1,why:"Avec être, accord avec « mes amis » (masculin pluriel)."},
+    {q:"Les décisions que le conseil a ___ sont contestées.",o:["pris","prises"],a:1,why:"« que » (= les décisions) est placé avant « a pris » : accord au féminin pluriel."},
+    {q:"Marc dit à Paul : « Nous sommes ___ très tôt. »",o:["partis","parties"],a:0,why:"Avec être, accord avec « nous » (Marc et Paul) : masculin pluriel."},
+    {q:"Elle a ___ une remarque pertinente.",o:["fait","faite"],a:0,why:"Le COD « une remarque » est placé après : pas d'accord."},
+    {q:"La remarque qu'elle a ___ était pertinente.",o:["fait","faite"],a:1,why:"« qu' » (= la remarque) est placé avant : accord au féminin."},
+    {t:"saisie",q:"Les résultats sont ___ hier soir. (tomber)",a:["tombés"],why:"Avec être, accord avec « les résultats » : masculin pluriel."},
+    {t:"saisie",q:"Ces livres, je les ai ___ cet été. (lire)",a:["lus"],why:"« les » (= ces livres) est placé avant : accord au masculin pluriel."},
+    {t:"saisie",q:"Les étudiantes ont ___ leur stage. (terminer)",a:["terminé"],why:"Avec avoir, pas d'accord avec le sujet ; le COD « leur stage » est après."},
+    {t:"saisie",q:"La lettre que tu as ___ m'a touché. (écrire)",a:["écrite"],why:"« que » (= la lettre) est placé avant : accord au féminin."},
+    {t:"saisie",q:"Mes sœurs sont ___ à Paris. (aller)",a:["allées"],why:"Avec être, accord avec « mes sœurs » : féminin pluriel."},
+    {t:"corrige",src:"Les étudiants ont réussis l'examen.",a:["Les étudiants ont réussi l'examen."],why:"Avec avoir, jamais d'accord avec le sujet."},
+    {t:"corrige",src:"Elle est parti en Erasmus.",a:["Elle est partie en Erasmus."],why:"Avec être, accord avec le sujet féminin « elle »."},
+    {t:"corrige",src:"Les erreurs que j'ai fait sont nombreuses.",a:["Les erreurs que j'ai faites sont nombreuses."],why:"« que » (= les erreurs) est placé avant : accord au féminin pluriel."}
   ]}
 };
 
@@ -389,9 +437,11 @@ const $ = s => document.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pct = x => Math.round(x*100);
 const lessonDone = id => !!S.lessons[id]?.done;
-const writingStatus = id => S.writings[id]?.status || null; // "corrige" | "attente" | "brouillon" | null
+// "corrige" (IA) | "verifie" (hors ligne) | "brouillon" | null
+const writingStatus = id => { const v = S.writings[id]; if(!v) return null; if(v.status==="attente") return v.local ? "verifie" : "brouillon"; return v.status || null; };
+const writingDone = id => ["corrige","verifie"].includes(writingStatus(id));
 function weekProgress(w){
-  const items = [...RULES.filter(r=>r.w===w).map(r=>lessonDone(r.id)), ...WRITINGS.filter(x=>x.w===w).map(x=>writingStatus(x.id)==="corrige")];
+  const items = [...RULES.filter(r=>r.w===w).map(r=>lessonDone(r.id)), ...WRITINGS.filter(x=>x.w===w).map(x=>writingDone(x.id))];
   return items.filter(Boolean).length / items.length;
 }
 function currentWeek(){
@@ -399,18 +449,24 @@ function currentWeek(){
   for(let w=1; w<=WEEKS; w++) if(weekProgress(w) < 1) return w;
   return WEEKS;
 }
-function sentences(t){ return t.split(/(?<=[.!?…])\s+/).map(s=>s.trim()).filter(s=>/[a-zA-ZÀ-ÿ]/.test(s)); }
+function sentences(t){ return t.replace(/([.!?…]+)\s+/g,"$1\n").split("\n").map(s=>s.trim()).filter(s=>/[a-zA-ZÀ-ÿ]/.test(s)); }
 function words(t){ return (t.match(/[A-Za-zÀ-ÿ0-9’'-]+/g)||[]).length; }
 
 /* ============ MAÎTRISE DES RÈGLES ============ */
+function writingRuleErrors(id){
+  const v = S.writings[id], st = writingStatus(id);
+  if(st==="corrige" && v.result) return (v.result.forme?.erreurs||[]).map(e=>e.regle);
+  if(st==="verifie" && v.local) return (v.local.warn||[]).map(w=>w.r);
+  return null;
+}
 function errorsByRule(){
-  // erreurs relevées par l'IA, triées par date, pour chaque règle
-  const list = Object.entries(S.writings).filter(([,v])=>v.status==="corrige" && v.result).sort((a,b)=>(a[1].date||0)-(b[1].date||0));
-  const recentIds = list.slice(-3).map(([k])=>k);
+  // erreurs relevées (IA ou vérification hors ligne), triées par date, pour chaque règle
+  const list = Object.keys(S.writings).filter(k=>writingRuleErrors(k)).sort((a,b)=>(S.writings[a].date||0)-(S.writings[b].date||0));
+  const recentIds = list.slice(-3);
   const out = {};
-  for(const [k,v] of list){
-    for(const e of (v.result.forme?.erreurs||[])){
-      const r = e.regle; if(!RULE[r]) continue;
+  for(const k of list){
+    for(const r of writingRuleErrors(k)){
+      if(!RULE[r]) continue;
       out[r] ||= {total:0, recent:0};
       out[r].total++; if(recentIds.includes(k)) out[r].recent++;
     }
@@ -440,10 +496,8 @@ function online(){ return navigator.onLine !== false; }
 function aiUsable(){ return online() && aiState === "ready"; }
 function updateNet(){
   const el = $("#net");
-  if(!online()){ el.textContent="Hors ligne"; el.className="netpill off"; }
-  else if(aiState==="ready"){ el.textContent="Correction IA disponible"; el.className="netpill"; }
-  else if(aiState==="loading"){ el.textContent="En ligne"; el.className="netpill"; }
-  else { el.textContent="Correction IA indisponible"; el.className="netpill off"; }
+  if(!online()){ el.textContent="Hors ligne · tout fonctionne"; el.className="netpill off"; }
+  else { el.textContent="En ligne"; el.className="netpill"; }
 }
 addEventListener("online", render); addEventListener("offline", render);
 
@@ -483,23 +537,50 @@ function cleanResult(r){
 }
 
 /* ============ VÉRIFICATION HORS LIGNE (sans IA) ============ */
-function localCheck(text){
-  const s = sentences(text), low = " " + text.toLowerCase() + " ";
-  const opinion = /(je pense|je crois|à mon avis|selon moi|il me semble|je suis (convaincu|persuadé|favorable|opposé|d'accord|contre|pour)|j'estime|je considère|pour ma part|d'après moi)/.test(low);
-  const connect = /(\bcar\b|parce que|puisque|en effet|donc|ainsi|cependant|toutefois|néanmoins|en revanche|par exemple|de plus|en outre|enfin|d'abord|par conséquent|c'est pourquoi|mais)/.test(low);
+// Pas de lookbehind (non pris en charge par les anciens iPhone) : on borne les mots avec (^|[^lettre]).
+const NL = "(^|[^a-zà-ÿœæ'’])", NR = "(?![a-zà-ÿœæ])";
+const NOT_VERB_ER = new Set(["premier","dernier","hier","cher","fier","léger","entier","étranger","régulier","particulier","singulier","familier","grossier","mer","hiver","super","cancer","laser","leader","manager","dossier","papier","métier","quartier","chantier","clavier","courrier","fichier","foyer","loyer","danger","plaisir","boucher","boulanger","policier","ouvrier","infirmier","cuisinier","pompier","banquier","berger","atelier","sentier","palmier","escalier","conseiller","usager","passager","archer","fer","amer","ver","enfer","univer","messager","prisonnier","héritier","créancier","financier","premiers"]);
+const STOP = new Set(["faut","doit","devrait","devraient","peut","sont","est","elle","elles","ils","les","des","une","pour","dans","avec","plus","leur","leurs","entre","encore","celle","cette","quoi","bonne","mauvaise","idée"]);
+function localCheck(text, question){
+  const s = sentences(text), low = " " + text.toLowerCase().replace(/’/g,"'") + " ";
+  const has = re => re.test(low);
+  const opinion = has(/(je pense|je crois|à mon avis|selon moi|il me semble|je suis (convaincu|convaincue|persuadé|persuadée|favorable|opposé|opposée|d'accord|contre|pour)|j'estime|je considère|pour ma part|d'après moi|je trouve que)/);
+  const arg = has(/([^a-zà-ÿ]car[^a-zà-ÿ]|parce que|parce qu'|puisque|puisqu'|en effet|étant donné|dans la mesure où|grâce à|à cause de|en raison de)/);
+  const exemple = has(/(par exemple|notamment|comme le montre|c'est le cas|prenons l'exemple|ainsi,|tel que|telle que|comme en témoigne)/);
+  const connect = has(/(cependant|toutefois|néanmoins|en revanche|de plus|en outre|par ailleurs|donc|par conséquent|c'est pourquoi|ainsi|enfin|d'abord|ensuite|mais|en conclusion|pour conclure|certes)/);
+  // Le texte reprend-il au moins un mot important de la question ?
+  const keys = [...new Set((String(question||"").toLowerCase().match(/[a-zà-ÿœ]{5,}/g)||[]).filter(w=>!STOP.has(w)).map(w=>w.slice(0,5)))];
+  const sujet = !keys.length || keys.some(k=>low.includes(k));
   const warn = [];
-  const rx = [
-    [/\b(il|elle|on|qui|ça|cela)\s+à\s+(?!partir|cause|mon|ma|mes|côté|propos|l'|la|le|les)/i, "« à » après un sujet : ne serait-ce pas le verbe « a » (avait) ?", "r1"],
-    [/\b(ils|elles|qui)\s+on\b/i, "« on » après « ils / elles » : vouliez-vous écrire « ont » (avaient) ?", "r1"],
-    [/\b(ai|as|a|avons|avez|ont|suis|es|est|sommes|êtes|sont)\s+([a-zà-ÿ]+er)\b(?!\s*(à|de|pour)\b)/i, "Un verbe en -er juste après avoir/être : il s'écrit probablement -é (participe passé).", "r2"],
-    [/\b(pour|sans|de|à|faut|doit|dois|peut|peux|veux|veut|vais|va)\s+([a-zà-ÿ]+é)\b/i, "Un verbe en -é après une préposition ou « il faut / pouvoir / vouloir » : il s'écrit probablement -er (infinitif).", "r2"],
-    [/\b(ont|avons|avez|ai|a)\s+[a-zà-ÿ]+(és|ées)\b/i, "Participe accordé après « avoir » : vérifiez que le COD est bien placé avant le verbe.", "r3"]
-  ];
-  for(const [re,msg,r] of rx){ const m = text.match(re); if(m) warn.push({extrait:m[0], msg, r}); }
-  if(/\s[,.]/.test(text)) warn.push({extrait:"espace avant , ou .", msg:"Pas d'espace avant une virgule ou un point.", r:"r17"});
-  if(/[a-zà-ÿ][!?;:]/.test(text)) warn.push({extrait:"! ? ; :", msg:"En français, on met une espace avant ! ? ; et :", r:"r17"});
-  if(s.length && /^[a-zà-ÿ]/.test(s[0])) warn.push({extrait:s[0].slice(0,20)+"…", msg:"La première phrase doit commencer par une majuscule.", r:"r18"});
-  return {nb:s.length, ok3:s.length>=3 && s.length<=4, opinion, connect, warn};
+  const add = (extrait, msg, r) => { if(warn.length < 14 && !warn.some(w=>w.extrait===extrait && w.r===r)) warn.push({extrait:extrait.trim(), msg, r}); };
+  const each = (src, flags, fn) => { for(const m of text.matchAll(new RegExp(src, flags||"gi"))) fn(m); };
+
+  each(NL+"(il|elle|on|qui|cela)\\s+à\\s+(?!partir|cause|mon|ma|mes|son|sa|ses|côté|propos|l'|la|le|les|leur|ce|cet|cette)", "gi",
+    m=>add(m[0], "« à » après un sujet : ne serait-ce pas le verbe « a » (avait) ?", "r1"));
+  each(NL+"(ils|elles|qui)\\s+on"+NR, "gi", m=>add(m[0], "« on » après « ils / elles » : écrivez « ont » (avaient).", "r1"));
+  each(NL+"(grâce|face|jusqu'|jusqu’|quant)\\s*a"+NR, "gi", m=>add(m[0], "Dans « grâce à, face à, jusqu'à, quant à », écrivez « à » avec l'accent.", "r1"));
+  each(NL+"(ai|as|a|avons|avez|ont|suis|es|est|sommes|êtes|sont)\\s+([a-zà-ÿ]+er)"+NR, "gi", m=>{
+    if(!NOT_VERB_ER.has(m[3].toLowerCase())) add(m[0], "Verbe en -er juste après « avoir » ou « être » : il s'écrit sans doute -é (participe passé). Test : remplacez par « vendu ».", "r2"); });
+  each(NL+"(pour|sans|faut|doit|dois|devons|devez|doivent|peut|peux|pouvons|pouvez|peuvent|veut|veux|voulons|voulez|veulent|vais|va|allons|allez|vont)\\s+([a-zà-ÿ]+é)"+NR, "gi", m=>{
+    const w = m[3].toLowerCase(); if(!/té$/.test(w) && !["été","côté","café","clé","marché","degré","congé","comité","bébé","lycée"].includes(w))
+      add(m[0], "Verbe en -é après une préposition ou après « falloir, pouvoir, vouloir, aller » : il s'écrit sans doute -er (infinitif). Test : remplacez par « vendre ».", "r2"); });
+  each(NL+"(ont|avons|avez|ai|as|a)\\s+([a-zà-ÿ]+(és|ées))"+NR, "gi", m=>add(m[0], "Participe accordé après « avoir » : c'est juste seulement si le COD est placé avant le verbe.", "r3"));
+  each(NL+"malgré qu", "gi", m=>add(m[0], "« malgré que » est fautif à l'écrit : employez « bien que » + subjonctif.", "r11"));
+  each(NL+"si\\s+(j'|j’|je\\s|tu\\s|il\\s|elle\\s|on\\s|nous\\s|vous\\s|ils\\s|elles\\s)[a-zà-ÿ]*(rais|rait|rions|riez|raient)"+NR, "gi",
+    m=>add(m[0], "Pas de conditionnel après « si » : « si j'avais », et non « si j'aurais ».", "r10"));
+  each(NL+"quand\\s+à"+NR, "gi", m=>add(m[0], "On écrit « quant à » (en ce qui concerne).", "r21"));
+  each(NL+"quelque\\s+soi(t|ent)"+NR, "gi", m=>add(m[0], "On écrit « quel que soit » (ou quelle, quels, quelles), en deux mots.", "r6"));
+  each(NL+"pallier\\s+(à|au|aux)"+NR, "gi", m=>add(m[0], "« pallier » se construit sans « à » : « pallier un manque ».", "r32"));
+  each(NL+"ça"+NR, "gi", m=>add(m[0], "« ça » est familier : à l'écrit, préférez « cela ».", "r31"));
+  each(NL+"c'est\\s+des"+NR, "gi", m=>add(m[0], "À l'écrit soutenu, écrivez « ce sont des ».", "r31"));
+  each(NL+"au jour d'aujourd'hui", "gi", m=>add(m[0], "« au jour d'aujourd'hui » est une redondance : écrivez « aujourd'hui ».", "r31"));
+  if(/\s[,.]/.test(text)) add("espace avant , ou .", "Pas d'espace avant une virgule ou un point.", "r17");
+  if(/[a-zà-ÿ0-9][!?;:]/i.test(text)) add("! ? ; :", "En français, on met une espace avant ! ? ; et :", "r17");
+  if(/[,;](?=[a-zà-ÿ])/i.test(text)) add(", sans espace", "Mettez une espace après une virgule.", "r17");
+  if(text.trim() && !/[.!?…»]\s*$/.test(text.trim())) add("fin du texte", "Terminez votre dernière phrase par un point.", "r17");
+  s.forEach((x,i)=>{ if(/^[a-zà-ÿ]/.test(x)) add(x.slice(0,24)+(x.length>24?"…":""), `La phrase ${i+1} doit commencer par une majuscule.`, "r18"); });
+  const fond = [s.length>=3 && s.length<=4, opinion, arg, exemple, connect, sujet];
+  return {nb:s.length, ok3:fond[0], opinion, arg, exemple, connect, sujet, fondScore:fond.filter(Boolean).length, warn};
 }
 
 /* ============ RENDU ============ */
@@ -522,16 +603,18 @@ addEventListener("hashchange", ()=>{ const r=route(); if(r!==lastRoute){ lessonS
 
 function lessonItem(r, i){
   const has = !!LESSONS[r.id], st = S.lessons[r.id];
+  const ip = st?.inprog, n = LESSONS[r.id]?.quiz.length;
   const chip = !has ? `<span class="chip soon">Bientôt disponible</span>`
-    : st?.done ? `<span class="chip done">Faite · ${pct(st.quizBest)} %</span>` : `<span class="chip todo">À faire</span>`;
+    : ip && ip.i>0 && ip.i<n ? `<span class="chip wait">En cours · question ${ip.i+1}/${n}</span>`
+    : st?.done ? `<span class="chip done">Faite · ${pct(st.quizBest)} %</span>` : `<span class="chip todo">À faire · ${n} questions</span>`;
   const tag = has ? `a href="#lecon-${r.id}"` : `div aria-disabled="true"`;
   return `<${tag} class="item"><span class="num">L${i+1}</span><span class="body">
     <span class="meta">Leçon de grammaire · 20 min</span><h3>${esc(r.t)}</h3><span>${chip}</span></span></${has?"a":"div"}>`;
 }
 function writingItem(x, i){
-  const st = writingStatus(x.id), res = S.writings[x.id]?.result;
+  const st = writingStatus(x.id), res = S.writings[x.id]?.result, loc = S.writings[x.id]?.local;
   const chip = st==="corrige" ? `<span class="chip done">Corrigée · fond ${res.fond.note}/10 · forme ${res.forme.note}/10</span>`
-    : st==="attente" ? `<span class="chip wait">En attente de correction IA</span>`
+    : st==="verifie" ? `<span class="chip done">Corrigée · fond ${loc.fondScore ?? "–"}/6 · ${loc.warn.length} remarque${loc.warn.length>1?"s":""} de forme</span>`
     : st==="brouillon" ? `<span class="chip wait">Brouillon</span>` : `<span class="chip todo">À faire</span>`;
   return `<a href="#redaction-${x.id}" class="item write"><span class="num">R${i+1}</span><span class="body">
     <span class="meta">Rédaction argumentée · 3 à 4 phrases</span><h3>${esc(x.q)}</h3><span>${chip}</span></span></a>`;
@@ -596,8 +679,13 @@ function viewProgress(){
       rulesHtml += `<div class="rule"><span class="t">${esc(r.t)}</span><span class="d">${det}</span><span class="chip ${m.cls}">${m.label}</span></div>`;
     }
   }
+  const nW = WRITINGS.filter(x=>writingDone(x.id)).length;
+  const ver = WRITINGS.filter(x=>writingStatus(x.id)==="verifie" && S.writings[x.id].local).map(x=>S.writings[x.id].local);
+  const crit = [["ok3","3 ou 4 phrases"],["opinion","Avis clairement exprimé"],["arg","Avis justifié par un argument"],["exemple","Exemple donné"],["connect","Idées reliées par des connecteurs"]];
+  const offline = ver.length ? `<div class="rules">${crit.map(([k,l])=>{ const c = ver.filter(v=>v[k]).length; return `<div class="rule"><span class="t">${l}</span><span class="d">${c} rédaction${c>1?"s":""} sur ${ver.length}</span><span class="chip ${c/ver.length>=.8?"done":c/ver.length>=.5?"wait":"bad"}">${pct(c/ver.length)} %</span></div>`; }).join("")}</div>
+    <p class="muted" style="font-size:.9rem">Remarques de forme : ${(ver.reduce((s,v)=>s+v.warn.length,0)/ver.length).toFixed(1).replace(".",",")} en moyenne par rédaction.</p>` : "";
   const last = corr.slice(-8);
-  const bars = last.length ? `<div class="bars" aria-label="Notes des dernières rédactions">${last.map(v=>`<div class="b" title="Fond ${v.result.fond.note}/10, forme ${v.result.forme.note}/10"><i class="f" style="height:${v.result.fond.note*10}%"></i><i class="m" style="height:${v.result.forme.note*10}%"></i></div>`).join("")}</div>
+  const bars = !last.length && ver.length ? offline : last.length ? `<div class="bars" aria-label="Notes des dernières rédactions">${last.map(v=>`<div class="b" title="Fond ${v.result.fond.note}/10, forme ${v.result.forme.note}/10"><i class="f" style="height:${v.result.fond.note*10}%"></i><i class="m" style="height:${v.result.forme.note*10}%"></i></div>`).join("")}</div>
     <div class="legend"><span style="--c:var(--accent)">Fond</span><span style="--c:var(--red)">Forme</span><span>sur 10, ${last.length} dernière${last.length>1?"s":""} rédaction${last.length>1?"s":""}</span></div>`
     : `<p class="muted">Vos notes apparaîtront ici après votre première rédaction corrigée.</p>`;
   return `
@@ -605,13 +693,13 @@ function viewProgress(){
   <p class="muted">Vos résultats restent sur cet appareil. Personne d'autre ne les voit.</p></section>
   <section class="stats">
     <div class="stat"><span class="big">${nL}<small class="muted">/36</small></span><span class="lbl">leçons faites</span></div>
-    <div class="stat"><span class="big">${corr.length}<small class="muted">/24</small></span><span class="lbl">rédactions corrigées</span></div>
+    <div class="stat"><span class="big">${nW}<small class="muted">/24</small></span><span class="lbl">rédactions corrigées</span></div>
     <div class="stat"><span class="big">${acq}</span><span class="lbl">règles acquises</span></div>
   </section>
-  <section class="panel"><div class="section-title"><h2>Rédactions</h2><span class="muted">moyenne fond ${avg("fond")} · forme ${avg("forme")}</span></div>${bars}</section>
+  <section class="panel"><div class="section-title"><h2>Rédactions</h2>${corr.length?`<span class="muted">moyenne IA fond ${avg("fond")} · forme ${avg("forme")}</span>`:""}</div>${bars}${last.length && ver.length ? offline : ""}</section>
   <section class="panel">
     <h2>Règles de grammaire</h2>
-    <p class="muted" style="font-size:.9rem">Une règle est <b>acquise</b> quand vous réussissez au moins 80 % des exercices et que l'IA ne relève plus d'erreur sur cette règle dans vos 3 dernières rédactions.</p>
+    <p class="muted" style="font-size:.9rem">Une règle est <b>acquise</b> quand vous réussissez au moins 80 % des exercices et que la correction ne relève plus d'erreur sur cette règle dans vos 3 dernières rédactions.</p>
     <div class="rules">${rulesHtml}</div>
   </section>`;
 }
@@ -620,41 +708,92 @@ function viewProgress(){
 function viewLesson(id){
   const r = RULE[id], L = LESSONS[id];
   if(!r || !L) return `<a class="back" href="#semaine">‹ Ma semaine</a><p>Cette leçon n'est pas encore disponible.</p>`;
-  const steps = [["1","La règle","5 min"],["2","L'explication","8 min"],["3","Exercices","7 min"]];
+  const steps = [["1","La règle","4 min"],["2","L'explication","6 min"],["3",`${L.quiz.length} questions`,"10 min"]];
   let body = "";
   if(lessonStep===0) body = `<div class="prose">${L.regle}</div><button class="btn" data-go="1">Lire l'explication</button>`;
   else if(lessonStep===1) body = `<div class="prose">${L.expl}</div><button class="btn" data-go="2">Faire les exercices</button>`;
   else {
-    quizState ||= {ans: Array(L.quiz.length).fill(null)};
-    const done = quizState.ans.every(a=>a!==null);
-    body = `<div class="stack">${L.quiz.map((it,i)=>{
-      const a = quizState.ans[i];
-      return `<div class="q"><span class="eyebrow">Question ${i+1} sur ${L.quiz.length}</span><p>${esc(it.q).replace("___","<b>____</b>").replace("___","<b>____</b>")}</p>
-      <div class="opts">${it.o.map((o,j)=>`<button data-q="${i}" data-o="${j}" ${a!==null?"disabled":""} class="${a!==null && j===it.a?"right":""} ${a===j && j!==it.a?"wrong":""}">${esc(o)}</button>`).join("")}</div>
-      ${a!==null?`<p class="why">${a===it.a?"Bonne réponse. ":"Pas tout à fait. "}${esc(it.why)}</p>`:""}</div>`;}).join("")}</div>
-      ${done ? (()=>{ const sc = quizState.ans.filter((a,i)=>a===L.quiz[i].a).length/L.quiz.length;
-        return `<div class="score"><span class="big">${pct(sc)} %</span><span>${sc>=.8?"Règle bien comprise. Elle sera vérifiée dans vos prochaines rédactions.":sc>=.5?"C'est un début. Relisez l'explication puis recommencez.":"Relisez la règle et l'explication, puis refaites les exercices."}</span></div>
-        <div class="btnrow"><button class="btn ghost" id="retry">Recommencer</button><a class="btn" href="#semaine" style="text-align:center;text-decoration:none;display:grid;place-items:center">Retour à ma semaine</a></div>`;})() : ""}`;
+    const saved = S.lessons[id]?.inprog;
+    quizState ||= (saved && saved.ans?.length===L.quiz.length) ? saved : freshQuiz(L);
+    body = viewQuiz(L, quizState);
   }
   return `<a class="back" href="#semaine">‹ Ma semaine</a>
   <section class="stack"><div class="eyebrow">Semaine ${r.w} · leçon de 20 min</div><h1>${esc(r.t)}</h1></section>
   <div class="steps" role="tablist">${steps.map((s,i)=>`<button role="tab" data-go="${i}" ${lessonStep===i?'aria-current="step"':""}><b>${s[0]}. ${s[1]}</b><span>${s[2]}</span></button>`).join("")}</div>
   ${body}`;
 }
+/* ---- Exercices : une question à la fois ---- */
+const KIND = {qcm:"Choisissez la bonne réponse", saisie:"Écrivez le mot manquant", corrige:"Corrigez la phrase"};
+function freshQuiz(L){ return {i:0, ans:Array(L.quiz.length).fill(null)}; }
+function norm(s){ return String(s).toLowerCase().replace(/[’`]/g,"'").replace(/[.,;:!?…«»"]/g," ").replace(/\s+/g," ").trim(); }
+function noAcc(s){ return s.normalize("NFD").replace(/[̀-ͯ]/g,""); }
+function checkTyped(it, val){
+  const v = norm(val);
+  const ok = it.a.some(a=>norm(a)===v);
+  const accents = !ok && it.a.some(a=>noAcc(norm(a))===noAcc(v));
+  return {v:val, ok, accents};
+}
+function expected(it){ return (it.t||"qcm")==="qcm" ? it.o[it.a] : it.a[0]; }
+function fillBlank(q){ return esc(q).replace("___", `<b class="blank">______</b>`); }
+function viewQuiz(L, qs){
+  const n = L.quiz.length;
+  if(qs.i >= n){
+    const sc = qs.ans.filter(a=>a?.ok).length / n;
+    const missed = L.quiz.map((it,i)=>({it, a:qs.ans[i], i})).filter(x=>!x.a?.ok);
+    return `<div class="score"><span class="big">${pct(sc)} %</span><span>${qs.ans.filter(a=>a?.ok).length} bonnes réponses sur ${n}. ${sc>=.8?"Règle bien comprise. Elle sera vérifiée dans vos prochaines rédactions.":sc>=.5?"C'est un début. Relisez l'explication puis recommencez.":"Relisez la règle et l'explication, puis refaites les exercices."}</span></div>
+    ${missed.length ? `<section class="panel"><h3>À retenir : vos ${missed.length} erreur${missed.length>1?"s":""}</h3>${missed.map(({it,a,i})=>`<div class="err">
+      <span class="expl">Question ${i+1} · ${it.src ? esc(it.src) : fillBlank(it.q)}</span>
+      <div class="fix">${a && (it.t||"qcm")!=="qcm" ? `<span class="from">${esc(a.v)}</span><span aria-hidden="true">→</span>` : ""}<span class="to">${esc(expected(it))}</span></div>
+      <span class="expl">${esc(it.why)}</span></div>`).join("")}</section>` : ""}
+    <div class="btnrow"><button class="btn ghost" id="retry">Recommencer</button><a class="btn" href="#semaine" style="text-align:center;text-decoration:none;display:grid;place-items:center">Retour à ma semaine</a></div>`;
+  }
+  const it = L.quiz[qs.i], a = qs.ans[qs.i], kind = it.t || "qcm";
+  const good = qs.ans.filter(x=>x?.ok).length, answered = qs.ans.filter(Boolean).length;
+  let field = "";
+  if(kind==="qcm"){
+    field = `<p class="qtext">${fillBlank(it.q)}</p><div class="opts">${it.o.map((o,j)=>`<button data-o="${j}" ${a?"disabled":""} class="${a && j===it.a?"right":""} ${a && a.v===j && j!==it.a?"wrong":""}">${esc(o)}</button>`).join("")}</div>`;
+  } else {
+    const val = a ? a.v : (kind==="corrige" ? it.src : "");
+    field = `${kind==="saisie" ? `<p class="qtext">${fillBlank(it.q)}</p>` : `<p class="qtext src">${esc(it.src)}</p>`}
+      ${kind==="saisie"
+        ? `<input id="typed" class="typed ${a?(a.ok?"right":"wrong"):""}" type="text" value="${esc(val)}" ${a?"readonly":""} autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" aria-label="Votre réponse" placeholder="Tapez le mot">`
+        : `<textarea id="typed" class="typed ${a?(a.ok?"right":"wrong"):""}" rows="3" ${a?"readonly":""} autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="done" aria-label="Phrase corrigée">${esc(val)}</textarea>`}
+      ${!a ? `<button class="btn" id="validate">Valider</button>` : ""}`;
+  }
+  const fb = a ? `<p class="why">${a.ok ? `<b class="okc">Bonne réponse.</b> ` : `<b class="koc">${a.accents ? "Presque : attention aux accents." : "Pas tout à fait."}</b> Réponse attendue : <b>${esc(expected(it))}</b>. `}${esc(it.why)}</p>
+    <button class="btn" id="nextq">${qs.i+1<n ? "Question suivante" : "Voir mon score"}</button>` : "";
+  return `<div class="stack" id="quiz">
+    <div class="qhead"><span class="eyebrow">Question ${qs.i+1} sur ${n}</span><span class="muted tab">${good}/${answered} juste${good>1?"s":""}</span></div>
+    <div class="meter"><i style="width:${pct(qs.i/n)}%"></i></div>
+    <div class="q"><span class="kind ${kind}">${KIND[kind]}</span>${field}${fb}</div>
+  </div>`;
+}
+function persistQuiz(id){ S.lessons[id] = {...(S.lessons[id]||{}), inprog:quizState}; save(); }
 function bindLesson(id){
   const L = LESSONS[id]; if(!L) return;
   document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{ lessonStep=+b.dataset.go; render(); scrollTo(0,0); }));
-  document.querySelectorAll("[data-q]").forEach(b=>b.addEventListener("click",()=>{
-    quizState.ans[+b.dataset.q] = +b.dataset.o;
-    if(quizState.ans.every(a=>a!==null)){
-      const sc = quizState.ans.filter((a,i)=>a===L.quiz[i].a).length/L.quiz.length;
+  if(lessonStep!==2) return;
+  const answer = r => { quizState.ans[quizState.i] = r; persistQuiz(id); render(); $("#nextq")?.focus({preventScroll:true}); };
+  document.querySelectorAll("[data-o]").forEach(b=>b.addEventListener("click",()=>{ const j=+b.dataset.o; answer({v:j, ok:j===L.quiz[quizState.i].a}); }));
+  const inp = $("#typed");
+  if(inp && !inp.readOnly){
+    const go = () => { if(!inp.value.trim()){ inp.focus(); return; } answer(checkTyped(L.quiz[quizState.i], inp.value)); };
+    $("#validate").addEventListener("click", go);
+    inp.addEventListener("keydown", e=>{ if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); go(); } });
+  }
+  $("#nextq")?.addEventListener("click", ()=>{
+    quizState.i++;
+    if(quizState.i >= L.quiz.length){
+      const sc = quizState.ans.filter(a=>a?.ok).length / L.quiz.length;
       const prev = S.lessons[id] || {};
-      S.lessons[id] = {done:true, quizLast:sc, quizBest:Math.max(sc, prev.quizBest ?? 0), date:Date.now()};
+      S.lessons[id] = {done:true, quizLast:sc, quizBest:Math.max(sc, prev.quizBest ?? 0), date:Date.now(), inprog:null};
       save();
-    }
+    } else persistQuiz(id);
     render();
-  }));
-  $("#retry")?.addEventListener("click",()=>{ quizState=null; render(); });
+    $(".steps")?.scrollIntoView({block:"start"});
+    const t = $("#typed"); if(t && !t.readOnly) t.focus({preventScroll:true});
+  });
+  $("#retry")?.addEventListener("click",()=>{ quizState = freshQuiz(L); persistQuiz(id); render(); $(".steps")?.scrollIntoView({block:"start"}); });
 }
 
 /* ---- Rédaction ---- */
@@ -671,30 +810,37 @@ function viewWriting(id){
 
   if(st.status==="corrige" && st.result) return head + viewResult(st, id);
 
-  const lc = text ? localCheck(text) : null;
   const ai = aiUsable();
   return head + `
-  <div class="sheet"><textarea id="txt" aria-label="Votre réponse" placeholder="À mon avis, …" spellcheck="false" autocapitalize="sentences">${esc(text)}</textarea></div>
+  <div class="sheet"><textarea id="txt" aria-label="Votre réponse" placeholder="À mon avis, …" spellcheck="false" autocorrect="off" autocapitalize="sentences">${esc(text)}</textarea></div>
   <div class="counter" id="counter"></div>
-  ${st.status==="attente" ? `<div class="notice"><b>Rédaction enregistrée.</b> Elle sera corrigée par l'IA dès que vous serez en ligne : rouvrez ce sujet et touchez « Corriger avec l'IA ».</div>`:""}
-  ${!ai ? `<div class="notice"><b>${online()?"La correction IA n'est pas disponible ici.":"Vous êtes hors ligne."}</b> Vous pouvez quand même écrire et lancer une vérification automatique simple. Votre texte est gardé pour la correction IA.</div>`:""}
   <div class="btnrow">
-    ${ai ? `<button class="btn" id="ai">Corriger avec l'IA</button>` : ""}
-    <button class="btn ${ai?"ghost":""}" id="local">Vérifier hors ligne</button>
+    <button class="btn" id="local">${st.local ? "Corriger à nouveau" : "Corriger ma rédaction"}</button>
+    ${ai ? `<button class="btn ghost" id="ai">Correction détaillée par l'IA</button>` : ""}
   </div>
+  <p class="muted" style="font-size:.88rem">La correction se fait sur votre téléphone, même sans connexion. Le correcteur automatique du clavier est désactivé : c'est à vous de trouver l'orthographe.</p>
   <div id="localres">${st.local ? viewLocal(st.local) : ""}</div>`;
 }
 function viewLocal(lc){
   const row = (ok, t) => `<div class="check"><span class="dot ${ok?"y":"n"}">${ok?"✓":"!"}</span><span>${t}</span></div>`;
-  return `<section class="panel"><h3>Vérification hors ligne</h3>
-  <p class="muted" style="font-size:.9rem">Contrôle automatique simple, sans IA. Il repère des pièges fréquents mais ne remplace pas la correction complète.</p>
-  ${row(lc.ok3, `${lc.nb} phrase${lc.nb>1?"s":""} (attendu : 3 ou 4)`)}
-  ${row(lc.opinion, lc.opinion?"Votre avis est exprimé clairement.":"Exprimez votre avis : « À mon avis… », « Je suis convaincu que… »")}
-  ${row(lc.connect, lc.connect?"Vous reliez vos idées par des connecteurs.":"Ajoutez un connecteur : car, en effet, par exemple, cependant…")}
-  ${lc.warn.map(w=>row(false, `${esc(w.msg)} <span class="muted">(« ${esc(w.extrait)} »)</span> <a href="#lecon-${w.r}" style="color:var(--accent);font-weight:700">${LESSONS[w.r]?"Revoir la règle":""}</a>`)).join("")}
+  const fs = lc.fondScore ?? [lc.ok3,lc.opinion,lc.arg,lc.exemple,lc.connect,lc.sujet].filter(Boolean).length;
+  return `<section class="grades">
+    <div class="grade"><span class="eyebrow">Fond</span><span class="big" style="color:var(--accent)">${fs}<small>/6</small></span><span class="muted" style="font-size:.85rem">critères respectés</span></div>
+    <div class="grade"><span class="eyebrow">Forme</span><span class="big" style="color:var(--red)">${lc.warn.length}</span><span class="muted" style="font-size:.85rem">remarque${lc.warn.length>1?"s":""} à vérifier</span></div>
+  </section>
+  <section class="panel"><h3>Sur le fond</h3>
+  ${row(lc.ok3, `${lc.nb} phrase${lc.nb>1?"s":""} (attendu : 3 ou 4).`)}
+  ${row(lc.sujet ?? true, (lc.sujet ?? true) ? "Votre texte répond bien au sujet posé." : "Votre texte semble s'éloigner du sujet : reprenez les mots-clés de la question.")}
+  ${row(lc.opinion, lc.opinion ? "Votre avis est exprimé clairement." : "Exprimez votre avis : « À mon avis… », « Je suis convaincu(e) que… ».")}
+  ${row(lc.arg, lc.arg ? "Vous justifiez votre avis par un argument." : "Justifiez votre avis : « car… », « en effet… », « parce que… ».")}
+  ${row(lc.exemple, lc.exemple ? "Vous illustrez par un exemple." : "Ajoutez un exemple : « par exemple… », « c'est le cas de… ».")}
+  ${row(lc.connect, lc.connect ? "Vos idées sont reliées par des connecteurs." : "Reliez vos idées : « de plus », « cependant », « c'est pourquoi »…")}
+  </section>
+  <section class="panel"><h3>Sur la forme</h3>
+  ${lc.warn.map(w=>row(false, `${esc(w.msg)} <span class="muted">(« ${esc(w.extrait)} »)</span>${LESSONS[w.r] ? ` <a href="#lecon-${w.r}" style="color:var(--accent);font-weight:700">Revoir la règle</a>` : RULE[w.r] ? ` <span class="muted">· règle de la semaine ${RULE[w.r].w}</span>` : ""}`)).join("")}
   ${!lc.warn.length ? row(true,"Aucun piège fréquent repéré automatiquement.") : ""}
-  <h3 style="margin-top:6px">Relisez-vous avec cette grille</h3>
-  <ul><li>Chaque verbe s'accorde-t-il avec son sujet ?</li><li>a / à, et / est, ou / où, on / ont : faites le test de l'imparfait.</li><li>-é ou -er : remplacez par « vendu / vendre ».</li><li>Chaque phrase commence par une majuscule et finit par un point.</li></ul>
+  <p class="muted" style="font-size:.88rem">Le correcteur hors ligne repère les erreurs les plus fréquentes, pas toutes. Relisez-vous avec la grille ci-dessous.</p>
+  <ul><li>Chaque verbe s'accorde-t-il avec son sujet ?</li><li>a / à, et / est, ou / où, on / ont : faites le test de l'imparfait.</li><li>-é ou -er : remplacez par « vendu / vendre ».</li><li>Avec être, accordez le participe avec le sujet ; avec avoir, seulement si le COD est avant.</li><li>Chaque phrase commence par une majuscule et finit par un point.</li></ul>
   </section>`;
 }
 function viewResult(st, id){
@@ -729,11 +875,12 @@ function bindWriting(id){
   };
   if(ta){
     upd();
-    ta.addEventListener("input", ()=>{ upd(); S.writings[id] = {...(S.writings[id]||{}), text:ta.value, status: S.writings[id]?.status==="attente"?"attente":"brouillon"}; save(); });
+    ta.addEventListener("input", ()=>{ upd(); const prev = S.writings[id]||{}; S.writings[id] = {...prev, text:ta.value, status: prev.local ? "verifie" : "brouillon"}; save(); });
     $("#local").addEventListener("click", ()=>{
       const t = ta.value.trim(); if(!t){ ta.focus(); return; }
-      const lc = localCheck(t);
-      S.writings[id] = {...(S.writings[id]||{}), text:t, local:lc, status:"attente", date:Date.now()}; save();
+      const lc = localCheck(t, WRIT[id].q);
+      S.writings[id] = {...(S.writings[id]||{}), text:t, local:lc, status:"verifie", date:Date.now()}; save();
+      $("#local").textContent = "Corriger à nouveau";
       $("#localres").innerHTML = viewLocal(lc);
       $("#localres").scrollIntoView({behavior:"smooth", block:"start"});
     });
@@ -744,7 +891,6 @@ function bindWriting(id){
 async function correct(id, text){
   if(!text){ $("#txt").focus(); return; }
   if(sentences(text).length < 2){ alertBox("Écrivez au moins deux phrases complètes avant de demander la correction."); return; }
-  S.writings[id] = {...(S.writings[id]||{}), text, status:"attente", date:Date.now()}; save();
   busy = id; render();
   try{
     const raw = await sampleFn.json(buildPrompt(WRIT[id].q, text), {modelTier:"default", cache:false});
