@@ -176,7 +176,23 @@ mark{background:none;color:var(--accent);font-weight:700}
 @keyframes p{50%{opacity:.25;transform:scale(.7)}}
 
 /* progress */
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+/* texte à corriger */
+.item.hunt .num{background:var(--amber-soft);color:var(--amber)}
+.thead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.textsheet{padding:16px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;gap:14px;font-size:1.05rem;line-height:1.85;max-width:65ch}
+.textsheet p{margin:0}
+.tok{cursor:pointer;border-radius:4px;-webkit-tap-highlight-color:transparent}
+.tok:hover{background:var(--accent-soft)}
+.tok.nope{color:var(--muted);text-decoration:underline dotted;text-underline-offset:3px}
+.tok.found,.tok.missed{padding:1px 4px;cursor:default}
+.tok.found{background:var(--green-soft)}
+.tok.missed{background:var(--amber-soft)}
+.tok s{color:var(--red);text-decoration-thickness:2px}
+.tok.found b{color:var(--green)} .tok.missed b{color:var(--amber)}
+.toast{position:fixed;left:0;right:0;bottom:calc(74px + env(safe-area-inset-bottom,0px));margin:0 auto;width:min(616px,calc(100% - 24px));z-index:30;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);box-shadow:0 8px 28px rgba(20,18,42,.18);font-size:.95rem;line-height:1.45}
+.toast.ok{border-color:var(--green)}
+.toast.ok .to{color:var(--green)} .toast s{color:var(--red)}
 .stat{padding:12px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;gap:2px;min-width:0}
 .stat .big{font-family:var(--f-display);font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums}
 .stat .lbl{font-size:.78rem;color:var(--muted);line-height:1.25}
@@ -291,8 +307,29 @@ const WRITINGS = [
   "La culture générale est-elle encore utile à l'heure d'Internet ?",
   "Faut-il abaisser le droit de vote à 16 ans ?",
   "L'égalité entre filles et garçons est-elle atteinte dans l'éducation ?"
-].map((q,i)=>({id:"w"+(i+1), w:Math.floor(i/2)+1, q}));
+].map((q,i)=>({id:"w"+(i+1), w:Math.floor(i/2)+1, q}))
+ // Une rédaction par semaine : la seconde a été remplacée par le texte à corriger (même thème).
+ .filter((x,i)=>i%2===0);
 const WRIT = Object.fromEntries(WRITINGS.map(x=>[x.id,x]));
+
+/* ============ TEXTES À CORRIGER (un par semaine, src/lecons/textes.js) ============ */
+const TEXTS = {};
+function parseText(w, T){
+  const errs = [];
+  const paras = T.texte.trim().split(/\n\s*\n/).map(p=>{
+    const parts = [], re = /\{\{([^}]+)\}\}/g; let last = 0, m;
+    while((m = re.exec(p))){
+      if(m.index > last) parts.push({txt:p.slice(last, m.index)});
+      const [faux, correct, regle, why] = m[1].split("|");
+      parts.push({err:errs.length}); errs.push({faux, correct, regle, why});
+      last = re.lastIndex;
+    }
+    if(last < p.length) parts.push({txt:p.slice(last)});
+    return parts;
+  });
+  return {w:+w, titre:T.titre, paras, errs};
+}
+function addTexts(obj){ for(const [w, T] of Object.entries(obj)) TEXTS[w] = parseText(w, T); }
 const WEEKS = 12;
 
 /* ============ CONTENU DES LEÇONS (semaine 1) ============ */
@@ -1817,6 +1854,179 @@ r36:{
 });
 
 }
+/* --- textes.js --- */
+{
+// Textes à corriger : un par semaine, 15 fautes chacun.
+// Une faute s'écrit {{forme fautive|forme correcte|règle|explication}}.
+// Tout le reste du texte doit être parfaitement correct.
+addTexts({
+1:{
+  titre:"Faut-il supprimer les notes ?",
+  texte:`Depuis quelques années, plusieurs universités {{on|ont|r1|« avaient décidé » → ont.}} décidé de {{supprimé|supprimer|r2|Après « de » → infinitif : de vendre.}} les notes chiffrées en première année. Cette réforme {{à|a|r1|« avait provoqué » → a.}} provoqué un vif débat, {{est|et|r1|On ajoute une idée : « et puis » → et.}} les avis restent partagés.
+
+Pour ses défenseurs, la note {{et|est|r1|« était » → est.}} d'abord une source de stress. Les étudiants qui ont {{reçus|reçu|r3|Avec avoir, pas d'accord avec le sujet ; le COD « une mauvaise note » est placé après.}} une mauvaise note dès le premier mois perdent vite confiance, et certains finissent par {{abandonné|abandonner|r2|Après « par » → infinitif.}} leurs études. Les enseignants que nous avons {{interrogé|interrogés|r3|« que » (= les enseignants) est placé avant : accord.}} préfèrent des appréciations écrites, plus précises et plus encourageantes.
+
+Pourtant, d'autres pensent que la note reste utile. Elle permet de {{situé|situer|r2|Après « de » → infinitif.}} son niveau {{a|à|r1|« avait un moment donné » est impossible → à.}} un moment donné et de mesurer ses progrès. Sans elle, {{ont|on|r1|Pronom sujet : « il risque » → on.}} risque de ne plus savoir où l'on en est.
+
+Dans d'autres pays, comme la Finlande, les élèves ne reçoivent pas de notes avant l'adolescence. Les résultats de ces systèmes, souvent cités en exemple, montrent qu'on peut apprendre sans être classé. Toutefois, le contexte français est différent : les concours et les dossiers de candidature reposent encore largement sur les moyennes.
+
+Les étudiantes de mon groupe sont {{arrivé|arrivées|r3|Avec être, accord avec le sujet féminin pluriel.}} à une conclusion simple : il faut {{conservé|conserver|r2|Après « il faut » → infinitif.}} la note, mais l'accompagner d'un commentaire. Une note seule ne dit rien ; une note expliquée aide {{a|à|r1|« aide avait progresser » est impossible → à.}} progresser. C'est cette solution que notre université {{à|a|r1|« avait adoptée » → a.}} finalement adoptée.`},
+2:{
+  titre:"Travailler pendant ses études",
+  texte:`Près d'un étudiant sur deux travaille pendant {{ces|ses|r4|Ses études à lui : les siennes → ses.}} études. Pour beaucoup, {{s'est|c'est|r4|« Cela est une nécessité » → c'est.}} une nécessité : sans {{se|ce|r4|Devant un nom : « ce revenu-là » → ce.}} revenu, ils ne pourraient pas payer {{leurs|leur|r5|Un seul loyer, nom singulier → leur.}} loyer.
+
+Ma cousine {{c'est|s'est|r4|« Je me suis inscrite » → s'est.}} inscrite dans une agence d'intérim dès sa première année. Elle m'a expliqué {{quelle|qu'elle|r6|« qu'il travaillait » → qu'elle.}} travaillait le soir et le week-end. {{Qu'elle|Quelle|r6|Exclamation devant un nom → quelle.}} fatigue à la fin du semestre ! Pourtant, elle ne regrette rien : {{ce|ces|r4|Devant un nom pluriel : « ces expériences-là » → ces.}} expériences lui ont appris à s'organiser.
+
+Les employeurs apprécient les étudiants et {{leurs|leur|r5|Devant un verbe : « lui confient » → leur, invariable.}} confient souvent des responsabilités. Les jeunes enrichissent ainsi {{leur|leurs|r5|Plusieurs compétences → leurs.}} compétences et gagnent en assurance.
+
+Cependant, le travail étudiant a un coût. {{Quelle|Quel|r6|Accord avec « temps », masculin singulier → quel.}} temps reste-t-il pour réviser ? Selon une enquête récente, les étudiants salariés {{on|ont|r1|« avaient » → ont.}} plus de risques d'échouer. Le problème {{c'est|s'est|r4|« se aggraver » au passé composé : « je me suis » → s'est.}} aggravé depuis la hausse des loyers.
+
+Les universités commencent à réagir. Certaines proposent des emplois sur le campus, à la bibliothèque ou à l'accueil, avec des horaires compatibles avec les cours. D'autres accordent un statut particulier aux étudiants salariés, qui peuvent ainsi être dispensés de certains contrôles.
+
+Il faudrait donc {{aidé|aider|r2|Après « il faudrait » → infinitif.}} ces étudiants, par exemple en leur proposant des horaires adaptés. Ainsi, chacun pourrait réussir, {{quelque|quel que|r6|Devant « soit » : quel que, en deux mots, accordé avec « sa situation ».}} soit sa situation.`},
+3:{
+  titre:"Un service civique pour tous ?",
+  texte:`Le gouvernement envisage de rendre le service civique obligatoire pour {{tout|tous|r8|Devant « les jeunes », masculin pluriel → tous.}} les jeunes de dix-huit ans. Les partisans de cette mesure {{affirme|affirment|r7|Le sujet est « les partisans », pluriel.}} qu'elle renforcerait la cohésion sociale.
+
+Selon eux, les jeunes issus de milieux différents {{apprendrait|apprendraient|r7|Le sujet est « les jeunes », pluriel.}} à se connaître. Ils partageraient les {{même|mêmes|r9|= missions identiques → mêmes.}} missions pendant plusieurs mois. {{Mêmes|Même|r9|= y compris les plus réticents → adverbe invariable.}} les plus réticents y trouveraient un intérêt.
+
+Pourtant, de nombreuses associations {{reste|restent|r7|Le sujet est « de nombreuses associations », pluriel.}} prudentes. {{Tout|Toute|r8|= chaque mission, féminin → toute.}} mission imposée perd, disent-elles, une partie de son sens. « C'est nous qui {{accueillent|accueillons|r7|« qui » remplace « nous » → accueillons.}} ces volontaires, rappelle une responsable, et nous savons que la motivation compte plus que l'obligation. »
+
+Le coût du dispositif {{inquiètent|inquiète|r7|Le sujet est « le coût », singulier.}} également les élus. Les budgets que {{réclame|réclament|r7|Sujet inversé : « les associations réclament ».}} les associations sont déjà considérables.
+
+Les jeunes eux-{{même|mêmes|r9|Après « eux » → mêmes.}} sont partagés. Les premiers volontaires que j'ai {{rencontré|rencontrés|r3|« que » (= les volontaires) placé avant : accord.}} gardent un excellent souvenir de leur mission. Certaines étudiantes se disent {{tout|toutes|r8|Adjectif féminin qui commence par une consonne → toutes.}} prêtes à s'engager, d'autres refusent qu'on leur impose un engagement.
+
+D'autres pays ont déjà fait ce choix. En Allemagne, le service civil a longtemps remplacé le service militaire, et beaucoup de jeunes y ont découvert un métier. Ces exemples montrent qu'une obligation peut fonctionner, à condition d'être bien préparée et de proposer des missions utiles.
+
+Une chose est sûre : {{s'est|c'est|r4|« Cela est un débat » → c'est.}} un débat qui {{concernent|concerne|r7|« qui » remplace « un débat », singulier.}} toute la société.`},
+4:{
+  titre:"L'intelligence artificielle en classe",
+  texte:`L'an dernier, notre professeur nous a annoncé qu'il {{autorisera|autoriserait|r12|Verbe principal au passé : futur → conditionnel.}} l'intelligence artificielle pour certains devoirs. Il voulait que nous {{apprenons|apprenions|r11|Vouloir que + subjonctif : que nous apprenions.}} à l'utiliser avec méthode.
+
+Au début, j'étais sceptique. Je pensais que l'outil {{fait|faisait|r12|Verbe principal au passé : présent → imparfait.}} tout à notre place. Si je l'{{aurais|avais|r10|Jamais de conditionnel après si.}} utilisé sans réfléchir, je n'aurais rien appris.
+
+Aujourd'hui, mon avis a changé. Bien que l'outil {{fait|fasse|r11|Bien que + subjonctif.}} parfois des erreurs, il m'aide à reformuler mes idées. Les premiers résultats de cette expérience {{montre|montrent|r7|Le sujet est « les premiers résultats », pluriel.}} d'ailleurs de réels progrès. Il faut cependant que nous {{restons|restions|r11|Il faut que + subjonctif.}} critiques.
+
+Demain, je {{présenterais|présenterai|r10|Fait prévu → futur : nous présenterons.}} un exposé sur ce thème. Je {{voudrai|voudrais|r10|Souhait exprimé avec politesse → conditionnel.}} montrer que l'intelligence artificielle n'est ni un miracle ni un danger.
+
+Plusieurs camarades m'ont expliqué qu'ils {{ont|avaient|r12|Action antérieure dans le passé → plus-que-parfait.}} déjà triché une fois et qu'ils le {{regrettent|regrettaient|r12|Verbe principal au passé : présent → imparfait.}}.
+
+Nos enseignants, de leur côté, ont modifié leurs consignes. Ils demandent désormais de citer les outils utilisés et de justifier chaque étape du raisonnement. Les devoirs ne sont plus seulement évalués sur le résultat final, mais aussi sur la démarche suivie.
+
+Pour que cet outil {{devient|devienne|r11|Pour que + subjonctif.}} un véritable allié, il faudrait que les universités {{font|fassent|r11|Il faudrait que + subjonctif.}} un effort de formation. Si elles le {{feraient|faisaient|r10|Jamais de conditionnel après si.}}, les étudiants {{seront|seraient|r10|Si + imparfait → conditionnel.}} mieux préparés.`},
+5:{
+  titre:"Redoubler, est-ce utile ?",
+  texte:`L'an dernier, deux élèves de ma classe se sont {{retrouvé|retrouvés|r13|Ils ont retrouvé qui ? eux-mêmes, placé avant → accord.}} en situation de redoublement. Ils se sont {{parlés|parlé|r13|On parle à quelqu'un : se = COI → invariable.}} longuement avant d'accepter la décision.
+
+Léa s'est d'abord {{senti|sentie|r13|Elle a senti qui ? elle-même → accord au féminin.}} humiliée. Elle s'est {{posée|posé|r13|COD « beaucoup de questions » placé après → invariable.}} beaucoup de questions sur son avenir. Ses parents se sont {{faits|fait|r14|« fait » suivi d'un infinitif → toujours invariable.}} conseiller par une psychologue. Puis Léa a décidé de {{travaillé|travailler|r2|Après « de » → infinitif.}} autrement.
+
+À la rentrée suivante, ses cahiers aux couvertures {{oranges|orange|r15|« orange » vient d'un nom → invariable.}} se sont remplis de fiches de révision. Ses professeurs, qu'elle a {{vu|vus|r14|Ce sont les professeurs qui l'encouragent → accord.}} l'encourager sans relâche, l'ont beaucoup aidée. Les efforts qu'elle a {{dus|dû|r14|Le COD « que » est celui de « fournir » → invariable.}} fournir ont fini par payer : ses notes se sont nettement {{amélioré|améliorées|r13|« s'améliorer » : accord avec « ses notes ».}}. Aujourd'hui, elle {{à|a|r1|« avait obtenu » → a.}} obtenu son baccalauréat.
+
+Thomas, lui, s'est {{laissée|laissé|r14|Thomas est masculin ; « laissé » + infinitif peut rester invariable.}} décourager. Ses copies, rendues dans des pochettes {{bleues claires|bleu clair|r15|Couleur composée → invariable.}}, restaient presque vides.
+
+Les spécialistes de l'éducation restent divisés sur la question. Pour les uns, une année supplémentaire permet de consolider les bases. Pour les autres, elle coûte cher à la collectivité et décourage les élèves les plus fragiles, qui perdent leurs amis et parfois leur motivation.
+
+Leur histoire montre que le redoublement aide certains élèves, mais pas tous. Les chercheurs que j'ai {{entendu|entendus|r14|Ce sont les chercheurs qui débattent → accord.}} débattre de ce sujet recommandent plutôt un accompagnement personnalisé. Les deux élèves se sont d'ailleurs {{souvenu|souvenus|r13|« se souvenir » : accord avec le sujet.}} longtemps de cette année difficile.`},
+6:{
+  titre:"Valoriser l'engagement bénévole",
+  texte:`Chaque année, des milliers {{d'Étudiants|d'étudiants|r18|Nom commun → minuscule.}} consacrent une partie de leur temps à des associations. L'engagement {{que|dont|r16|Être fier de → dont.}} ils sont fiers mérite-t-il d'être reconnu dans les diplômes ?
+
+En {{Septembre|septembre|r18|Les mois → minuscule.}} dernier, notre université a créé un bonus pour les bénévoles. Les étudiants {{engagés,|engagés|r17|Pas de virgule entre le sujet et le verbe.}} peuvent désormais obtenir des crédits. L'association {{que|où|r16|Lieu → où (ou dans laquelle).}} je travaille aide les personnes âgées du quartier.
+
+{{Pourtant|Pourtant,|r17|Virgule après le connecteur en tête de phrase.}} cette mesure ne fait pas l'unanimité. Plusieurs {{Syndicats|syndicats|r18|Nom commun → minuscule.}} étudiants craignent un engagement intéressé. C'est un risque {{que|auquel|r16|Penser à → auquel.}} les responsables n'avaient pas pensé.
+
+Mon amie Sarah, qui étudie le droit à {{lyon|Lyon|r18|Nom de ville → majuscule.}}, {{c'est|s'est|r4|« Je me suis engagée » → s'est.}} engagée à seize ans. Le projet {{dont|sur lequel|r16|Travailler sur → sur lequel.}} elle travaille depuis deux ans n'a jamais été récompensé, et elle ne s'en plaint pas. {{Selon elle|Selon elle,|r17|Virgule après le complément placé en tête.}} le bénévolat doit rester gratuit.
+
+Dans les entreprises, l'engagement associatif est souvent apprécié. Les recruteurs y voient la preuve qu'un candidat sait travailler en équipe, prendre des initiatives et tenir ses engagements. Plusieurs écoles mentionnent déjà ces activités dans le supplément au diplôme.
+
+D'après un sondage, les {{français|Français|r18|Les habitants → majuscule.}} sont pourtant favorables à cette reconnaissance. La solution {{dont|que|r16|COD de « proposent » → que.}} proposent certains enseignants est simple : valoriser l'engagement sans le noter. {{Ainsi|Ainsi,|r17|Virgule après le connecteur en tête de phrase.}} chacun resterait libre de s'engager.`},
+7:{
+  titre:"Une langue étrangère dès trois ans ?",
+  texte:`{{Quand|Quant|r21|= en ce qui concerne → quant à.}} à l'apprentissage précoce des langues, les avis divergent. Beaucoup de parents ne savent {{quand|qu'en|r21|que + en penser → qu'en.}} penser.
+
+Les spécialistes, eux, sont formels : un enfant {{est|n'est|r19|Négation complète : ne … jamais.}} jamais trop jeune pour apprendre. {{Quoi qu'il|Quoiqu'il|r20|= bien qu'il → quoiqu'il, en un mot.}} ne comprenne pas tout, il s'habitue aux sons de la langue.
+
+Dans l'école de mon fils, {{on a|on n'a|r19|« il n'a pas » → on n'a pas.}} pas attendu les réformes. {{Quant|Quand|r21|= lorsque → quand.}} il est entré en petite section, il chantait déjà en anglais. Ses maîtresses {{leurs|leur|r5|Devant un verbe : « lui apprennent » → leur.}} apprennent des chansons chaque semaine. {{Quoique|Quoi que|r20|= quelle que soit la chose que → quoi que.}} nous lui demandions, il répond aujourd'hui par une comptine !
+
+Pourtant, {{personne a|personne n'a|r19|« Personne » sujet appelle « ne ».}} vraiment évalué les effets à long terme. Bien que les enfants {{sont|soient|r11|Bien que + subjonctif.}} réceptifs, les enseignants, {{quoi que|quoique|r20|= bien que motivés → quoique.}} motivés, manquent de formation. Ils {{ont|n'ont|r19|Négation complète : ne … pas.}} pas toujours le niveau nécessaire.
+
+Les études menées à l'étranger donnent des résultats contrastés. Les enfants exposés tôt à une langue étrangère développent une meilleure oreille, mais leurs progrès dépendent surtout du temps qu'ils y consacrent. Une heure par semaine ne suffit pas toujours à faire la différence.
+
+Quant aux familles, beaucoup ne parlent {{quand|qu'en|r21|ne … que + en français → qu'en.}} français à la maison. Former des milliers d'enseignants sera plus difficile qu'on ne le croit. {{Quoiqu'on|Quoi qu'on|r20|= quelle que soit la chose qu'on décide → quoi qu'on.}} décide, il faudra du temps. Mais {{on peut|on ne peut|r19|Négation complète : ne … pas.}} pas renoncer à une telle chance.`},
+8:{
+  titre:"L'uniforme à l'école",
+  texte:`En France, près de {{quatre-vingt|quatre-vingts|r24|« vingt » multiplié et en fin de nombre → s.}} établissements ont testé l'uniforme l'an dernier. Selon le ministère, les premiers résultats sont {{encourageant|encourageants|r22|Attribut accordé avec « les premiers résultats ».}}.
+
+Les partisans de la mesure avancent des arguments sérieux. L'uniforme effacerait les différences {{social|sociales|r22|Accord avec « différences », féminin pluriel.}} et limiterait les {{arrières-pensées|arrière-pensées|r23|« arrière » est invariable.}} liées aux marques. Certaines familles dépensent jusqu'à {{trois cent|trois cents|r24|« cent » multiplié et en fin de nombre → s.}} euros par an pour habiller un adolescent.
+
+Les opposants, eux, se montrent {{sceptique|sceptiques|r22|Attribut accordé avec « les opposants ».}}. Ils rappellent que l'uniforme coûte {{chers|cher|r22|« cher » modifie le verbe → invariable.}} aux communes : une tenue complète revient à {{deux cents cinquante|deux cent cinquante|r24|« cent » n'est pas à la fin du nombre → pas de s.}} euros.
+
+Dans le collège de ma sœur, les élèves portent des polos {{bleus marine|bleu marine|r15|Couleur composée → invariable.}} et des pantalons gris. Les {{chef d'établissements|chefs d'établissement|r23|Seul « chef » prend la marque du pluriel.}} interrogés se disent {{satisfait|satisfaits|r22|Accord avec « les chefs d'établissement ».}}. Une enquête menée auprès de mille deux cents élèves décrit une ambiance plus calme.
+
+Les élèves, eux, ont des avis variés. Certains apprécient de ne plus devoir choisir leur tenue chaque matin. D'autres regrettent de ne plus pouvoir exprimer leur personnalité par leurs vêtements, surtout au lycée, à un âge où l'apparence compte beaucoup.
+
+Toutefois, l'uniforme ne suffit pas : il faut aussi des {{gardes-fous|garde-fous|r23|« garde » est ici un verbe → invariable.}} contre le harcèlement. Au total, {{deux million|deux millions|r24|« million » est un nom → s.}} d'élèves pourraient être concernés d'ici {{deux milles trente|deux mille trente|r24|« mille » est invariable.}}. Une décision aussi {{important|importante|r22|Accord avec « décision », féminin.}} mérite un vrai débat.`},
+9:{
+  titre:"La sélection à l'université",
+  texte:`Depuis la réforme, les universités peuvent sélectionner leurs étudiants. De nombreux lycéens se demandent {{est-ce qu'ils|s'ils|r27|Interrogation indirecte : pas de « est-ce que ».}} obtiendront une place. Le gouvernement {{a-il|a-t-il|r27|« -t- » entre deux voyelles.}} eu raison de faire ce choix ?
+
+Les défenseurs de la sélection avancent un argument fort. {{Donc|En effet|r25|On justifie ce qui précède → en effet.}}, trop d'étudiants échouent en première année. Une meilleure orientation éviterait ces échecs. {{Cependant|De plus|r25|On ajoute un argument → de plus.}}, elle permettrait de mieux répartir les moyens.
+
+{{Par contre|En revanche|r25|« par contre » est familier à l'écrit.}}, ses adversaires dénoncent une injustice. Les lycéens favorisés savent mieux {{qu'est-ce que|ce que|r27|Dans l'indirecte, « qu'est-ce que » devient « ce que ».}} les formations attendent. Les autres sont désavantagés{{. Parce que|, parce que|r26|La subordonnée ne peut pas rester seule : rattachez-la à la principale.}} personne ne les conseille.
+
+Mon frère a échoué au concours. {{En effet|Par conséquent|r25|C'est une conséquence, pas une justification.}}, il a dû se réorienter. {{Bien qu'il ait été déçu. Il|Bien qu'il ait été déçu, il|r26|La subordonnée ne peut pas rester seule.}} a trouvé une formation qui lui plaît.
+
+{{Pourquoi on devrait|Pourquoi devrait-on|r27|À l'écrit, utilisez l'inversion du sujet.}} choisir entre justice et efficacité ? Les étudiants que j'ai interrogés {{pense|pensent|r7|Le sujet est « les étudiants », pluriel.}} qu'une sélection est acceptable{{. À condition qu'elle|, à condition qu'elle|r26|La subordonnée ne peut pas rester seule.}} soit transparente. Il faut surtout que chaque lycéen {{peut|puisse|r11|Il faut que + subjonctif.}} être accompagné.
+
+Certaines universités ont choisi une autre voie. Elles accueillent tous les candidats, mais leur proposent une année de remise à niveau lorsqu'ils en ont besoin. Ce dispositif, encore récent, semble limiter les abandons sans fermer la porte à personne.
+
+{{Quelque|Quel que|r6|Devant « soit » : quel que, en deux mots.}} soit le système choisi, l'information des familles reste essentielle. Mais {{comment on peut|comment peut-on|r27|À l'écrit, utilisez l'inversion du sujet.}} y parvenir sans moyens supplémentaires ?`},
+10:{
+  titre:"Plus de sport à l'université ?",
+  texte:`Une étude {{a été publié|a été publiée|r29|Passif : accord avec le sujet « une étude ».}} le mois dernier par le ministère. Elle montre que les étudiants sportifs réussissent mieux. Ils se disent aussi plus {{concentré|concentrés|r22|Attribut accordé avec « ils ».}}. Le sport, {{que|dont|r16|Avoir besoin de → dont.}} les étudiants ont tant besoin, reste pourtant peu pratiqué. Le ministre a déclaré qu'il {{augmentera|augmenterait|r28|Discours indirect au passé : futur → conditionnel.}} les heures de sport dès la rentrée.
+
+Les présidents d'université ont répondu qu'ils {{sont|étaient|r28|Discours indirect au passé : présent → imparfait.}} favorables à cette mesure. Ils ont toutefois demandé {{est-ce que|si|r28|Question rapportée → si.}} des moyens seraient prévus. Selon eux, les gymnases {{sont été|ont été|r29|Passé composé passif : ont été.}} négligés depuis des années.
+
+Mon entraîneur m'a dit : « Le sport t'aidera à te concentrer. » Il m'a aussi conseillé {{que je dorme|de dormir|r28|Conseil rapporté → de + infinitif.}} davantage.
+
+L'{{augmentement|augmentation|r30|Le nom qui correspond à « augmenter » est « augmentation ».}} des heures de sport ne suffira pas. La {{réussissement|réussite|r30|Le nom qui correspond à « réussir » est « réussite ».}} des étudiants dépend aussi du sommeil et de l'alimentation. Le {{développation|développement|r30|Le nom qui correspond à « développer » est « développement ».}} des pratiques sportives demande une vraie politique de santé.
+
+Les nouvelles salles {{seront construit|seront construites|r29|Passif : accord avec « les nouvelles salles ».}} près des résidences. Les inscriptions {{sont gérés|sont gérées|r29|Passif : accord avec « les inscriptions ».}} par le service des sports.
+
+Plusieurs établissements n'ont pas attendu la réforme. À Bordeaux, par exemple, une heure de sport est déjà intégrée à l'emploi du temps de première année. Les enseignants constatent que les étudiants arrivent plus détendus en cours et participent davantage.
+
+Hier, une étudiante m'a expliqué qu'elle {{a arrêté|avait arrêté|r28|Action antérieure dans le passé → plus-que-parfait.}} le basket l'année précédente et qu'elle le regrettait. Elle a ajouté qu'elle reprendrait {{demain|le lendemain|r28|Discours indirect au passé : demain → le lendemain.}}.`},
+11:{
+  titre:"La culture générale sert-elle encore ?",
+  texte:`{{Au jour d'aujourd'hui|Aujourd'hui|r31|Redondance : écrivez « aujourd'hui ».}}, toutes les informations sont disponibles sur Internet. {{Ça|Cela|r31|« ça » est familier → cela.}} signifie-t-il que la culture générale ne sert plus à rien ?
+
+Pour {{plein de|beaucoup de|r31|« plein de » est familier → beaucoup de.}} jeunes, mémoriser des dates semble inutile. Pourtant, un {{imminent|éminent|r33|= remarquable → éminent.}} historien rappelait récemment que la culture permet de {{pallier aux|pallier les|r32|« pallier » se construit sans préposition.}} lacunes du raisonnement.
+
+Lors de mon stage {{en Portugal|au Portugal|r32|Pays masculin → au.}}, j'ai compris son importance. Mon tuteur faisait sans cesse référence {{de|à|r32|On fait référence à quelque chose.}} l'histoire du pays. Sans ces connaissances, j'aurais mal interprété la {{conjecture|conjoncture|r33|= situation du moment → conjoncture.}} politique.
+
+Les {{profs|enseignants|r31|Pas d'abréviation familière à l'écrit.}} de mon lycée nous répétaient que la culture générale est un {{truc|atout|r31|« truc » est familier.}} pour les concours. Je me rappelle {{de leurs conseils|leurs conseils|r32|« se rappeler » se construit sans « de ».}}.
+
+Il ne faut pas confondre culture et accumulation de connaissances. Ce mot, dans son {{acceptation|acception|r33|= sens d'un mot → acception.}} la plus large, désigne la capacité à relier des savoirs. C'est {{super|très|r31|« super » est familier → très.}} important à l'heure où les écrans {{infectent|infestent|r33|= envahir → infester.}} notre quotidien.
+
+Il ne s'agit pas pour autant de retenir des listes de dates par cœur. La culture générale consiste plutôt à savoir situer une information, à la comparer avec d'autres et à en mesurer la portée. Internet fournit les faits ; c'est à nous de leur donner du sens.
+
+La culture générale nous aide finalement à {{recouvrir|recouvrer|r33|= retrouver → recouvrer.}} notre esprit critique face au flot d'informations.`},
+12:{
+  titre:"L'égalité filles-garçons à l'école",
+  texte:`Les filles réussissent aujourd'hui mieux que les garçons au baccalauréat. Pourtant, elles restent peu nombreuses dans les filières {{scientifique|scientifiques|r22|Accord avec « filières », féminin pluriel.}}, {{ou|où|r1|Il s'agit d'un lieu → où.}} les garçons dominent toujours.
+
+Les chercheuses que j'ai {{rencontré|rencontrées|r3|« que » (= les chercheuses) placé avant : accord.}} l'an dernier expliquent ce paradoxe. Selon elles, les filles {{ce|se|r4|Devant un verbe : « je me sens » → se.}} sentent moins légitimes en mathématiques. Leurs professeurs {{leurs|leur|r5|Devant un verbe → leur, invariable.}} accordent parfois moins d'attention, sans même s'en rendre compte.
+
+{{Quoique|Quoi que|r20|= quelle que soit la chose que l'on fasse → quoi que.}} l'on fasse, les stéréotypes {{reste|restent|r7|Le sujet est « les stéréotypes », pluriel.}} tenaces. Il faudrait que les enseignants {{sont|soient|r11|Il faudrait que + subjonctif.}} formés à ces questions.
+
+Ma sœur s'est {{inscrit|inscrite|r13|« s'inscrire » : accord avec le sujet féminin.}} en école d'ingénieurs. {{Quand|Quant|r21|= en ce qui concerne → quant à.}} à ses camarades de promotion, ce sont presque {{tout|tous|r8|Pronom masculin pluriel → tous.}} des garçons. Elle m'a dit qu'elle {{a|avait|r12|Action antérieure dans le passé → plus-que-parfait.}} longtemps hésité. Si elle {{aurait|avait|r10|Jamais de conditionnel après si.}} écouté certains conseils, elle aurait choisi une autre voie.
+
+Les associations jouent aussi un rôle important. Certaines organisent des rencontres entre lycéennes et femmes scientifiques, pour montrer que ces métiers sont accessibles à toutes. Ces modèles concrets aident les jeunes filles à se projeter dans des carrières qu'elles n'imaginaient pas.
+
+{{Par contre|En revanche|r25|« par contre » est familier à l'écrit.}}, les mentalités évoluent. Cela se voit dans les chiffres : en dix ans, le nombre d'ingénieures {{a augmentée|a augmenté|r3|Avec avoir, pas d'accord avec le sujet.}} de moitié. L'égalité n'est pas encore atteinte, mais elle progresse.`}
+});
+
+}
 
 /* Ordre des exercices : on alterne un choix multiple et une question au clavier
    (phrases à trou d'abord, phrases à corriger à la fin, les plus difficiles). */
@@ -1839,7 +2049,7 @@ function save(){
   try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
 }
 let S = load();
-S.lessons ||= {}; S.writings ||= {};
+S.lessons ||= {}; S.writings ||= {}; S.textes ||= {};
 
 /* ============ OUTILS ============ */
 const $ = s => document.querySelector(s);
@@ -1849,8 +2059,9 @@ const lessonDone = id => !!S.lessons[id]?.done;
 // "corrige" (IA) | "verifie" (hors ligne) | "brouillon" | null
 const writingStatus = id => { const v = S.writings[id]; if(!v) return null; if(v.status==="attente") return v.local ? "verifie" : "brouillon"; return v.status || null; };
 const writingDone = id => ["corrige","verifie"].includes(writingStatus(id));
+const textDone = w => !!S.textes[w]?.done;
 function weekProgress(w){
-  const items = [...RULES.filter(r=>r.w===w).map(r=>lessonDone(r.id)), ...WRITINGS.filter(x=>x.w===w).map(x=>writingDone(x.id))];
+  const items = [...RULES.filter(r=>r.w===w).map(r=>lessonDone(r.id)), ...WRITINGS.filter(x=>x.w===w).map(x=>writingDone(x.id)), ...(TEXTS[w] ? [textDone(w)] : [])];
   return items.filter(Boolean).length / items.length;
 }
 function currentWeek(){
@@ -1868,16 +2079,25 @@ function writingRuleErrors(id){
   if(st==="verifie" && v.local) return (v.local.warn||[]).map(w=>w.r);
   return null;
 }
+// Fautes non trouvées dans un texte à corriger terminé : elles comptent comme des erreurs sur la règle.
+function textRuleErrors(w){
+  const st = S.textes[w], T = TEXTS[w];
+  if(!st?.done || !T) return null;
+  return T.errs.filter((e,i)=>!st.found.includes(i)).map(e=>e.regle);
+}
 function errorsByRule(){
-  // erreurs relevées (IA ou vérification hors ligne), triées par date, pour chaque règle
-  const list = Object.keys(S.writings).filter(k=>writingRuleErrors(k)).sort((a,b)=>(S.writings[a].date||0)-(S.writings[b].date||0));
-  const recentIds = list.slice(-3);
+  // erreurs relevées (rédactions et textes à corriger), triées par date, pour chaque règle
+  const list = [
+    ...Object.keys(S.writings).map(k=>({date:S.writings[k].date||0, rules:writingRuleErrors(k)})),
+    ...Object.keys(S.textes).map(w=>({date:S.textes[w].date||0, rules:textRuleErrors(w)}))
+  ].filter(x=>x.rules).sort((a,b)=>a.date-b.date);
+  const recent = list.slice(-3);
   const out = {};
-  for(const k of list){
-    for(const r of writingRuleErrors(k)){
+  for(const x of list){
+    for(const r of x.rules){
       if(!RULE[r]) continue;
       out[r] ||= {total:0, recent:0};
-      out[r].total++; if(recentIds.includes(k)) out[r].recent++;
+      out[r].total++; if(recent.includes(x)) out[r].recent++;
     }
   }
   return out;
@@ -2003,12 +2223,13 @@ function render(){
   const app = $("#app");
   if(r.startsWith("lecon-")){ setTab(""); app.innerHTML = viewLesson(r.slice(6)); bindLesson(r.slice(6)); }
   else if(r.startsWith("redaction-")){ setTab(""); app.innerHTML = viewWriting(r.slice(10)); bindWriting(r.slice(10)); }
+  else if(r.startsWith("texte-")){ setTab(""); app.innerHTML = viewText(r.slice(6)); bindText(r.slice(6)); }
   else if(r==="programme"){ setTab("programme"); app.innerHTML = viewProgram(); }
   else if(r==="progres"){ setTab("progres"); app.innerHTML = viewProgress(); }
   else { setTab("semaine"); app.innerHTML = viewWeek(); bindWeek(); }
 }
 let lastRoute = null;
-addEventListener("hashchange", ()=>{ const r=route(); if(r!==lastRoute){ lessonStep=0; quizState=null; scrollTo(0,0);} lastRoute=r; render(); });
+addEventListener("hashchange", ()=>{ const r=route(); if(r!==lastRoute){ lessonStep=0; quizState=null; textToast=null; scrollTo(0,0);} lastRoute=r; render(); });
 
 function lessonItem(r, i){
   const has = !!LESSONS[r.id], st = S.lessons[r.id];
@@ -2025,8 +2246,17 @@ function writingItem(x, i){
   const chip = st==="corrige" ? `<span class="chip done">Corrigée · fond ${res.fond.note}/10 · forme ${res.forme.note}/10</span>`
     : st==="verifie" ? `<span class="chip done">Corrigée · fond ${loc.fondScore ?? "–"}/6 · ${loc.warn.length} remarque${loc.warn.length>1?"s":""} de forme</span>`
     : st==="brouillon" ? `<span class="chip wait">Brouillon</span>` : `<span class="chip todo">À faire</span>`;
-  return `<a href="#redaction-${x.id}" class="item write"><span class="num">R${i+1}</span><span class="body">
+  return `<a href="#redaction-${x.id}" class="item write"><span class="num">R</span><span class="body">
     <span class="meta">Rédaction argumentée · 3 à 4 phrases</span><h3>${esc(x.q)}</h3><span>${chip}</span></span></a>`;
+}
+function textItem(w){
+  const T = TEXTS[w]; if(!T) return "";
+  const st = S.textes[w], n = T.errs.length;
+  const chip = st?.done ? `<span class="chip done">Corrigé · ${st.found.length}/${n} fautes trouvées</span>`
+    : (st?.found?.length || st?.wrong?.length) ? `<span class="chip wait">En cours · ${st.found.length}/${n}</span>`
+    : `<span class="chip todo">À faire · ${n} fautes à trouver</span>`;
+  return `<a href="#texte-${w}" class="item hunt"><span class="num">T</span><span class="body">
+    <span class="meta">Texte à corriger · touchez les fautes</span><h3>${esc(T.titre)}</h3><span>${chip}</span></span></a>`;
 }
 
 function viewWeek(){
@@ -2044,7 +2274,7 @@ function viewWeek(){
       <button class="iconbtn" id="nextw" aria-label="Semaine suivante" ${w>=WEEKS?"disabled":""}>›</button>
     </div>
     <div class="meter" role="progressbar" aria-valuenow="${pct(p)}" aria-valuemin="0" aria-valuemax="100" aria-label="Avancement de la semaine"><i style="width:${pct(p)}%"></i></div>
-    <p class="muted">${pct(p)} % de la semaine terminé · 3 leçons et 2 rédactions, à votre rythme.</p>
+    <p class="muted">${pct(p)} % de la semaine terminé · 3 leçons, 1 rédaction et 1 texte à corriger, à votre rythme.</p>
   </section>
   ${toReview.length ? `<section class="notice"><b>À revoir en priorité :</b> ${toReview.map(r=>`<a href="#lecon-${r.id}" style="color:inherit">${esc(r.t)}</a>`).join(" · ")}</section>`:""}
   <section class="stack">
@@ -2052,9 +2282,13 @@ function viewWeek(){
     ${RULES.filter(r=>r.w===w).map(lessonItem).join("")}
   </section>
   <section class="stack">
-    <div class="section-title"><h2>Rédactions</h2><span class="muted">corrigées sur le fond et la forme</span></div>
+    <div class="section-title"><h2>Rédaction</h2><span class="muted">corrigée sur le fond et la forme</span></div>
     ${WRITINGS.filter(x=>x.w===w).map(writingItem).join("")}
-  </section>`;
+  </section>
+  ${TEXTS[w] ? `<section class="stack">
+    <div class="section-title"><h2>Texte à corriger</h2><span class="muted">${TEXTS[w].errs.length} fautes cachées</span></div>
+    ${textItem(w)}
+  </section>` : ""}`;
 }
 function bindWeek(){
   const w = currentWeek();
@@ -2064,11 +2298,12 @@ function bindWeek(){
 
 function viewProgram(){
   let h = `<section class="stack"><div class="eyebrow">3 mois · 12 semaines</div><h1>Programme</h1>
-  <p class="muted">36 règles de grammaire et 24 sujets de rédaction. Vous pouvez avancer dans l'ordre ou revenir sur une semaine.</p></section>`;
+  <p class="muted">36 règles de grammaire, 12 sujets de rédaction et 12 textes à corriger. Vous pouvez avancer dans l'ordre ou revenir sur une semaine.</p></section>`;
   for(let w=1; w<=WEEKS; w++){
     h += `<section class="stack"><div class="section-title"><h2>Semaine ${w}</h2><span class="muted">${pct(weekProgress(w))} %</span></div>
     ${RULES.filter(r=>r.w===w).map(lessonItem).join("")}
-    ${WRITINGS.filter(x=>x.w===w).map(writingItem).join("")}</section>`;
+    ${WRITINGS.filter(x=>x.w===w).map(writingItem).join("")}
+    ${textItem(w)}</section>`;
   }
   return h;
 }
@@ -2084,11 +2319,13 @@ function viewProgress(){
     rulesHtml += `<div class="wk">Semaine ${w}</div>`;
     for(const r of RULES.filter(x=>x.w===w)){
       const m = mastery(r.id, errs), q = S.lessons[r.id]?.quizBest, e = errs[r.id];
-      const det = [q!=null?`exercices ${pct(q)} %`:null, e?`${e.total} erreur${e.total>1?"s":""} en rédaction`:null].filter(Boolean).join(" · ") || "—";
+      const det = [q!=null?`exercices ${pct(q)} %`:null, e?`${e.total} erreur${e.total>1?"s":""} relevée${e.total>1?"s":""}`:null].filter(Boolean).join(" · ") || "—";
       rulesHtml += `<div class="rule"><span class="t">${esc(r.t)}</span><span class="d">${det}</span><span class="chip ${m.cls}">${m.label}</span></div>`;
     }
   }
   const nW = WRITINGS.filter(x=>writingDone(x.id)).length;
+  const tDone = Object.keys(TEXTS).filter(w=>textDone(w)).sort((a,b)=>a-b);
+  const tAvg = tDone.length ? pct(tDone.reduce((s,w)=>s+S.textes[w].found.length/TEXTS[w].errs.length,0)/tDone.length) : 0;
   const ver = WRITINGS.filter(x=>writingStatus(x.id)==="verifie" && S.writings[x.id].local).map(x=>S.writings[x.id].local);
   const crit = [["ok3","3 ou 4 phrases"],["opinion","Avis clairement exprimé"],["arg","Avis justifié par un argument"],["exemple","Exemple donné"],["connect","Idées reliées par des connecteurs"]];
   const offline = ver.length ? `<div class="rules">${crit.map(([k,l])=>{ const c = ver.filter(v=>v[k]).length; return `<div class="rule"><span class="t">${l}</span><span class="d">${c} rédaction${c>1?"s":""} sur ${ver.length}</span><span class="chip ${c/ver.length>=.8?"done":c/ver.length>=.5?"wait":"bad"}">${pct(c/ver.length)} %</span></div>`; }).join("")}</div>
@@ -2102,13 +2339,19 @@ function viewProgress(){
   <p class="muted">Vos résultats restent sur cet appareil. Personne d'autre ne les voit.</p></section>
   <section class="stats">
     <div class="stat"><span class="big">${nL}<small class="muted">/36</small></span><span class="lbl">leçons faites</span></div>
-    <div class="stat"><span class="big">${nW}<small class="muted">/24</small></span><span class="lbl">rédactions corrigées</span></div>
+    <div class="stat"><span class="big">${nW}<small class="muted">/${WRITINGS.length}</small></span><span class="lbl">rédactions corrigées</span></div>
+    <div class="stat"><span class="big">${tDone.length}<small class="muted">/${Object.keys(TEXTS).length}</small></span><span class="lbl">textes corrigés</span></div>
     <div class="stat"><span class="big">${acq}</span><span class="lbl">règles acquises</span></div>
+  </section>
+  <section class="panel"><div class="section-title"><h2>Textes à corriger</h2>${tDone.length?`<span class="muted">${tAvg} % des fautes trouvées en moyenne</span>`:""}</div>
+    ${tDone.length ? `<div class="rules">${tDone.map(w=>{ const st=S.textes[w], n=TEXTS[w].errs.length, r=st.found.length/n;
+      return `<div class="rule"><span class="t">Semaine ${w} · ${esc(TEXTS[w].titre)}</span><span class="d">${st.found.length} fautes trouvées sur ${n} · ${st.wrong.length} mot${st.wrong.length>1?"s":""} touché${st.wrong.length>1?"s":""} sans faute</span><span class="chip ${r>=.8?"done":r>=.5?"wait":"bad"}">${pct(r)} %</span></div>`; }).join("")}</div>`
+      : `<p class="muted">Vos résultats apparaîtront ici après votre premier texte corrigé.</p>`}
   </section>
   <section class="panel"><div class="section-title"><h2>Rédactions</h2>${corr.length?`<span class="muted">moyenne IA fond ${avg("fond")} · forme ${avg("forme")}</span>`:""}</div>${bars}${last.length && ver.length ? offline : ""}</section>
   <section class="panel">
     <h2>Règles de grammaire</h2>
-    <p class="muted" style="font-size:.9rem">Une règle est <b>acquise</b> quand vous réussissez au moins 80 % des exercices et que la correction ne relève plus d'erreur sur cette règle dans vos 3 dernières rédactions.</p>
+    <p class="muted" style="font-size:.9rem">Une règle est <b>acquise</b> quand vous réussissez au moins 80 % des exercices et que vous ne faites plus d'erreur sur cette règle dans vos 3 dernières rédactions ou textes corrigés. Une faute manquée dans un texte compte comme une erreur.</p>
     <div class="rules">${rulesHtml}</div>
   </section>`;
 }
@@ -2206,6 +2449,75 @@ function bindLesson(id){
     const t = $("#typed"); if(t && !t.readOnly) t.focus({preventScroll:true});
   });
   $("#retry")?.addEventListener("click",()=>{ quizState = freshQuiz(L); persistQuiz(id); render(); $(".steps")?.scrollIntoView({block:"start"}); });
+}
+
+/* ---- Texte à corriger : on touche les mots fautifs ---- */
+let textToast = null, toastTimer = null;
+function textState(w){ return S.textes[w] ||= {found:[], wrong:[], done:false}; }
+function viewText(w){
+  const T = TEXTS[w];
+  if(!T) return `<a class="back" href="#semaine">‹ Ma semaine</a><p>Texte introuvable.</p>`;
+  const st = S.textes[w] || {found:[], wrong:[], done:false};
+  const n = T.errs.length, f = st.found.length;
+  let k = 0; // numéro des mots sans faute, stable d'un affichage à l'autre
+  const body = T.paras.map(parts => `<p>${parts.map(pt => {
+    if(pt.err != null){
+      const e = T.errs[pt.err], isF = st.found.includes(pt.err);
+      if(isF || st.done) return `<span class="tok ${isF ? "found" : "missed"}" data-e="${pt.err}"><s>${esc(e.faux)}</s> <b>${esc(e.correct)}</b></span>`;
+      return `<span class="tok" data-e="${pt.err}">${esc(e.faux)}</span>`;
+    }
+    return pt.txt.split(/(\s+)/).map(ch => {
+      if(!ch || /^\s+$/.test(ch)) return ch;
+      const id = k++;
+      return `<span class="tok${st.wrong.includes(id) ? " nope" : ""}" data-k="${id}">${esc(ch)}</span>`;
+    }).join("");
+  }).join("")}</p>`).join("");
+  const ruleLink = r => LESSONS[r] ? `<a href="#lecon-${r}">Revoir : ${esc(RULE[r].t)} ›</a>` : "";
+  let toast = "";
+  if(textToast?.type === "found"){ const e = T.errs[textToast.i];
+    toast = `<div class="toast ok" role="status"><b>Faute trouvée :</b> <s>${esc(e.faux)}</s> → <b class="to">${esc(e.correct)}</b><br><span>${esc(e.why)}</span></div>`; }
+  else if(textToast?.type === "nope") toast = `<div class="toast" role="status"><b>Pas de faute ici.</b> Relisez la phrase et cherchez ailleurs.</div>`;
+  const end = st.done ? `
+    <div class="score"><span class="big">${f}/${n}</span><span>${f===n ? "Bravo, vous avez trouvé toutes les fautes." : `fautes trouvées. Les ${n-f} fautes manquées sont surlignées en orange dans le texte.`} ${st.wrong.length ? `${st.wrong.length} mot${st.wrong.length>1?"s":""} touché${st.wrong.length>1?"s":""} sans faute.` : ""}</span></div>
+    <section class="panel"><h3>La correction</h3>${T.errs.map((e,i)=>`<div class="err">
+      <div class="fix"><span class="chip ${st.found.includes(i)?"done":"wait"}">${st.found.includes(i)?"Trouvée":"Manquée"}</span><span class="from">${esc(e.faux)}</span><span aria-hidden="true">→</span><span class="to">${esc(e.correct)}</span></div>
+      <span class="expl">${esc(e.why)}</span>${ruleLink(e.regle)}</div>`).join("")}</section>
+    <button class="btn ghost" id="treset">Recommencer ce texte</button>`
+    : `<button class="btn ${textToast?.type==="confirm" ? "" : "ghost"}" id="tfinish">${textToast?.type==="confirm" ? `Confirmer : afficher les ${n-f} fautes restantes` : "J'ai fini : voir la correction"}</button>`;
+  return `<a class="back" href="#semaine">‹ Ma semaine</a>
+  <section class="stack"><div class="eyebrow">Semaine ${T.w} · texte à corriger</div><h1>${esc(T.titre)}</h1>
+  <p class="muted">Ce texte contient <b>${n} fautes</b>. Touchez chaque mot qui vous semble faux : la correction apparaît. Attention, un mot correct touché compte comme une erreur.</p></section>
+  <div class="thead"><span><b class="tab">${f}/${n}</b> fautes trouvées</span><span class="muted tab">${st.wrong.length} sans faute</span></div>
+  <div class="meter"><i style="width:${pct(f/n)}%"></i></div>
+  <article class="textsheet" id="textbody">${body}</article>
+  ${end}${toast}`;
+}
+function bindText(w){
+  const T = TEXTS[w]; if(!T) return;
+  const show = t => { textToast = t; render(); clearTimeout(toastTimer); if(t && t.type!=="confirm") toastTimer = setTimeout(()=>{ textToast = null; $(".toast")?.remove(); }, t.type==="nope" ? 2500 : 6000); };
+  $("#textbody").addEventListener("click", ev => {
+    const t = ev.target.closest(".tok"); if(!t) return;
+    const st = textState(w);
+    if(t.dataset.e != null){
+      const i = +t.dataset.e;
+      if(!st.done && !st.found.includes(i)){
+        st.found.push(i);
+        if(st.found.length === T.errs.length){ st.done = true; st.date = Date.now(); }
+        save();
+      }
+      show({type:"found", i});
+    } else if(!st.done){
+      const id = +t.dataset.k;
+      if(!st.wrong.includes(id)){ st.wrong.push(id); save(); }
+      show({type:"nope"});
+    }
+  });
+  $("#tfinish")?.addEventListener("click", ()=>{
+    const st = textState(w);
+    if(textToast?.type !== "confirm" && st.found.length < T.errs.length){ show({type:"confirm"}); return; }
+    st.done = true; st.date = Date.now(); save(); show(null); scrollTo(0,0);
+  });
+  $("#treset")?.addEventListener("click", ()=>{ S.textes[w] = {found:[], wrong:[], done:false}; save(); show(null); scrollTo(0,0); });
 }
 
 /* ---- Rédaction ---- */

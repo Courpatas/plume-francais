@@ -10,4 +10,5 @@ Application web pour étudiants de licence et de master : 12 semaines, 3 leçons
 
 - `src/app.html` : l'application (écrans, semaine 1, correction hors ligne).
 - `src/lecons/semaine-02.js` … `semaine-12.js` : les leçons des semaines 2 à 12 (règle, explication, 20 questions).
+- `src/lecons/textes.js` : les 12 textes à corriger. Une faute s'écrit {{forme fautive|forme correcte|règle|explication}}.
 - Après une modification, lancer `node build.js` pour régénérer `index.html`.

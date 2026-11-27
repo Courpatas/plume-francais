@@ -163,7 +163,23 @@ mark{background:none;color:var(--accent);font-weight:700}
 @keyframes p{50%{opacity:.25;transform:scale(.7)}}
 
 /* progress */
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+/* texte à corriger */
+.item.hunt .num{background:var(--amber-soft);color:var(--amber)}
+.thead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.textsheet{padding:16px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;gap:14px;font-size:1.05rem;line-height:1.85;max-width:65ch}
+.textsheet p{margin:0}
+.tok{cursor:pointer;border-radius:4px;-webkit-tap-highlight-color:transparent}
+.tok:hover{background:var(--accent-soft)}
+.tok.nope{color:var(--muted);text-decoration:underline dotted;text-underline-offset:3px}
+.tok.found,.tok.missed{padding:1px 4px;cursor:default}
+.tok.found{background:var(--green-soft)}
+.tok.missed{background:var(--amber-soft)}
+.tok s{color:var(--red);text-decoration-thickness:2px}
+.tok.found b{color:var(--green)} .tok.missed b{color:var(--amber)}
+.toast{position:fixed;left:0;right:0;bottom:calc(74px + env(safe-area-inset-bottom,0px));margin:0 auto;width:min(616px,calc(100% - 24px));z-index:30;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);box-shadow:0 8px 28px rgba(20,18,42,.18);font-size:.95rem;line-height:1.45}
+.toast.ok{border-color:var(--green)}
+.toast.ok .to{color:var(--green)} .toast s{color:var(--red)}
 .stat{padding:12px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;gap:2px;min-width:0}
 .stat .big{font-family:var(--f-display);font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums}
 .stat .lbl{font-size:.78rem;color:var(--muted);line-height:1.25}
@@ -278,8 +294,29 @@ const WRITINGS = [
   "La culture générale est-elle encore utile à l'heure d'Internet ?",
   "Faut-il abaisser le droit de vote à 16 ans ?",
   "L'égalité entre filles et garçons est-elle atteinte dans l'éducation ?"
-].map((q,i)=>({id:"w"+(i+1), w:Math.floor(i/2)+1, q}));
+].map((q,i)=>({id:"w"+(i+1), w:Math.floor(i/2)+1, q}))
+ // Une rédaction par semaine : la seconde a été remplacée par le texte à corriger (même thème).
+ .filter((x,i)=>i%2===0);
 const WRIT = Object.fromEntries(WRITINGS.map(x=>[x.id,x]));
+
+/* ============ TEXTES À CORRIGER (un par semaine, src/lecons/textes.js) ============ */
+const TEXTS = {};
+function parseText(w, T){
+  const errs = [];
+  const paras = T.texte.trim().split(/\n\s*\n/).map(p=>{
+    const parts = [], re = /\{\{([^}]+)\}\}/g; let last = 0, m;
+    while((m = re.exec(p))){
+      if(m.index > last) parts.push({txt:p.slice(last, m.index)});
+      const [faux, correct, regle, why] = m[1].split("|");
+      parts.push({err:errs.length}); errs.push({faux, correct, regle, why});
+      last = re.lastIndex;
+    }
+    if(last < p.length) parts.push({txt:p.slice(last)});
+    return parts;
+  });
+  return {w:+w, titre:T.titre, paras, errs};
+}
+function addTexts(obj){ for(const [w, T] of Object.entries(obj)) TEXTS[w] = parseText(w, T); }
 const WEEKS = 12;
 
 /* ============ CONTENU DES LEÇONS (semaine 1) ============ */
@@ -452,7 +489,7 @@ function save(){
   try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
 }
 let S = load();
-S.lessons ||= {}; S.writings ||= {};
+S.lessons ||= {}; S.writings ||= {}; S.textes ||= {};
 
 /* ============ OUTILS ============ */
 const $ = s => document.querySelector(s);
@@ -462,8 +499,9 @@ const lessonDone = id => !!S.lessons[id]?.done;
 // "corrige" (IA) | "verifie" (hors ligne) | "brouillon" | null
 const writingStatus = id => { const v = S.writings[id]; if(!v) return null; if(v.status==="attente") return v.local ? "verifie" : "brouillon"; return v.status || null; };
 const writingDone = id => ["corrige","verifie"].includes(writingStatus(id));
+const textDone = w => !!S.textes[w]?.done;
 function weekProgress(w){
-  const items = [...RULES.filter(r=>r.w===w).map(r=>lessonDone(r.id)), ...WRITINGS.filter(x=>x.w===w).map(x=>writingDone(x.id))];
+  const items = [...RULES.filter(r=>r.w===w).map(r=>lessonDone(r.id)), ...WRITINGS.filter(x=>x.w===w).map(x=>writingDone(x.id)), ...(TEXTS[w] ? [textDone(w)] : [])];
   return items.filter(Boolean).length / items.length;
 }
 function currentWeek(){
@@ -481,16 +519,25 @@ function writingRuleErrors(id){
   if(st==="verifie" && v.local) return (v.local.warn||[]).map(w=>w.r);
   return null;
 }
+// Fautes non trouvées dans un texte à corriger terminé : elles comptent comme des erreurs sur la règle.
+function textRuleErrors(w){
+  const st = S.textes[w], T = TEXTS[w];
+  if(!st?.done || !T) return null;
+  return T.errs.filter((e,i)=>!st.found.includes(i)).map(e=>e.regle);
+}
 function errorsByRule(){
-  // erreurs relevées (IA ou vérification hors ligne), triées par date, pour chaque règle
-  const list = Object.keys(S.writings).filter(k=>writingRuleErrors(k)).sort((a,b)=>(S.writings[a].date||0)-(S.writings[b].date||0));
-  const recentIds = list.slice(-3);
+  // erreurs relevées (rédactions et textes à corriger), triées par date, pour chaque règle
+  const list = [
+    ...Object.keys(S.writings).map(k=>({date:S.writings[k].date||0, rules:writingRuleErrors(k)})),
+    ...Object.keys(S.textes).map(w=>({date:S.textes[w].date||0, rules:textRuleErrors(w)}))
+  ].filter(x=>x.rules).sort((a,b)=>a.date-b.date);
+  const recent = list.slice(-3);
   const out = {};
-  for(const k of list){
-    for(const r of writingRuleErrors(k)){
+  for(const x of list){
+    for(const r of x.rules){
       if(!RULE[r]) continue;
       out[r] ||= {total:0, recent:0};
-      out[r].total++; if(recentIds.includes(k)) out[r].recent++;
+      out[r].total++; if(recent.includes(x)) out[r].recent++;
     }
   }
   return out;
@@ -616,12 +663,13 @@ function render(){
   const app = $("#app");
   if(r.startsWith("lecon-")){ setTab(""); app.innerHTML = viewLesson(r.slice(6)); bindLesson(r.slice(6)); }
   else if(r.startsWith("redaction-")){ setTab(""); app.innerHTML = viewWriting(r.slice(10)); bindWriting(r.slice(10)); }
+  else if(r.startsWith("texte-")){ setTab(""); app.innerHTML = viewText(r.slice(6)); bindText(r.slice(6)); }
   else if(r==="programme"){ setTab("programme"); app.innerHTML = viewProgram(); }
   else if(r==="progres"){ setTab("progres"); app.innerHTML = viewProgress(); }
   else { setTab("semaine"); app.innerHTML = viewWeek(); bindWeek(); }
 }
 let lastRoute = null;
-addEventListener("hashchange", ()=>{ const r=route(); if(r!==lastRoute){ lessonStep=0; quizState=null; scrollTo(0,0);} lastRoute=r; render(); });
+addEventListener("hashchange", ()=>{ const r=route(); if(r!==lastRoute){ lessonStep=0; quizState=null; textToast=null; scrollTo(0,0);} lastRoute=r; render(); });
 
 function lessonItem(r, i){
   const has = !!LESSONS[r.id], st = S.lessons[r.id];
@@ -638,8 +686,17 @@ function writingItem(x, i){
   const chip = st==="corrige" ? `<span class="chip done">Corrigée · fond ${res.fond.note}/10 · forme ${res.forme.note}/10</span>`
     : st==="verifie" ? `<span class="chip done">Corrigée · fond ${loc.fondScore ?? "–"}/6 · ${loc.warn.length} remarque${loc.warn.length>1?"s":""} de forme</span>`
     : st==="brouillon" ? `<span class="chip wait">Brouillon</span>` : `<span class="chip todo">À faire</span>`;
-  return `<a href="#redaction-${x.id}" class="item write"><span class="num">R${i+1}</span><span class="body">
+  return `<a href="#redaction-${x.id}" class="item write"><span class="num">R</span><span class="body">
     <span class="meta">Rédaction argumentée · 3 à 4 phrases</span><h3>${esc(x.q)}</h3><span>${chip}</span></span></a>`;
+}
+function textItem(w){
+  const T = TEXTS[w]; if(!T) return "";
+  const st = S.textes[w], n = T.errs.length;
+  const chip = st?.done ? `<span class="chip done">Corrigé · ${st.found.length}/${n} fautes trouvées</span>`
+    : (st?.found?.length || st?.wrong?.length) ? `<span class="chip wait">En cours · ${st.found.length}/${n}</span>`
+    : `<span class="chip todo">À faire · ${n} fautes à trouver</span>`;
+  return `<a href="#texte-${w}" class="item hunt"><span class="num">T</span><span class="body">
+    <span class="meta">Texte à corriger · touchez les fautes</span><h3>${esc(T.titre)}</h3><span>${chip}</span></span></a>`;
 }
 
 function viewWeek(){
@@ -657,7 +714,7 @@ function viewWeek(){
       <button class="iconbtn" id="nextw" aria-label="Semaine suivante" ${w>=WEEKS?"disabled":""}>›</button>
     </div>
     <div class="meter" role="progressbar" aria-valuenow="${pct(p)}" aria-valuemin="0" aria-valuemax="100" aria-label="Avancement de la semaine"><i style="width:${pct(p)}%"></i></div>
-    <p class="muted">${pct(p)} % de la semaine terminé · 3 leçons et 2 rédactions, à votre rythme.</p>
+    <p class="muted">${pct(p)} % de la semaine terminé · 3 leçons, 1 rédaction et 1 texte à corriger, à votre rythme.</p>
   </section>
   ${toReview.length ? `<section class="notice"><b>À revoir en priorité :</b> ${toReview.map(r=>`<a href="#lecon-${r.id}" style="color:inherit">${esc(r.t)}</a>`).join(" · ")}</section>`:""}
   <section class="stack">
@@ -665,9 +722,13 @@ function viewWeek(){
     ${RULES.filter(r=>r.w===w).map(lessonItem).join("")}
   </section>
   <section class="stack">
-    <div class="section-title"><h2>Rédactions</h2><span class="muted">corrigées sur le fond et la forme</span></div>
+    <div class="section-title"><h2>Rédaction</h2><span class="muted">corrigée sur le fond et la forme</span></div>
     ${WRITINGS.filter(x=>x.w===w).map(writingItem).join("")}
-  </section>`;
+  </section>
+  ${TEXTS[w] ? `<section class="stack">
+    <div class="section-title"><h2>Texte à corriger</h2><span class="muted">${TEXTS[w].errs.length} fautes cachées</span></div>
+    ${textItem(w)}
+  </section>` : ""}`;
 }
 function bindWeek(){
   const w = currentWeek();
@@ -677,11 +738,12 @@ function bindWeek(){
 
 function viewProgram(){
   let h = `<section class="stack"><div class="eyebrow">3 mois · 12 semaines</div><h1>Programme</h1>
-  <p class="muted">36 règles de grammaire et 24 sujets de rédaction. Vous pouvez avancer dans l'ordre ou revenir sur une semaine.</p></section>`;
+  <p class="muted">36 règles de grammaire, 12 sujets de rédaction et 12 textes à corriger. Vous pouvez avancer dans l'ordre ou revenir sur une semaine.</p></section>`;
   for(let w=1; w<=WEEKS; w++){
     h += `<section class="stack"><div class="section-title"><h2>Semaine ${w}</h2><span class="muted">${pct(weekProgress(w))} %</span></div>
     ${RULES.filter(r=>r.w===w).map(lessonItem).join("")}
-    ${WRITINGS.filter(x=>x.w===w).map(writingItem).join("")}</section>`;
+    ${WRITINGS.filter(x=>x.w===w).map(writingItem).join("")}
+    ${textItem(w)}</section>`;
   }
   return h;
 }
@@ -697,11 +759,13 @@ function viewProgress(){
     rulesHtml += `<div class="wk">Semaine ${w}</div>`;
     for(const r of RULES.filter(x=>x.w===w)){
       const m = mastery(r.id, errs), q = S.lessons[r.id]?.quizBest, e = errs[r.id];
-      const det = [q!=null?`exercices ${pct(q)} %`:null, e?`${e.total} erreur${e.total>1?"s":""} en rédaction`:null].filter(Boolean).join(" · ") || "—";
+      const det = [q!=null?`exercices ${pct(q)} %`:null, e?`${e.total} erreur${e.total>1?"s":""} relevée${e.total>1?"s":""}`:null].filter(Boolean).join(" · ") || "—";
       rulesHtml += `<div class="rule"><span class="t">${esc(r.t)}</span><span class="d">${det}</span><span class="chip ${m.cls}">${m.label}</span></div>`;
     }
   }
   const nW = WRITINGS.filter(x=>writingDone(x.id)).length;
+  const tDone = Object.keys(TEXTS).filter(w=>textDone(w)).sort((a,b)=>a-b);
+  const tAvg = tDone.length ? pct(tDone.reduce((s,w)=>s+S.textes[w].found.length/TEXTS[w].errs.length,0)/tDone.length) : 0;
   const ver = WRITINGS.filter(x=>writingStatus(x.id)==="verifie" && S.writings[x.id].local).map(x=>S.writings[x.id].local);
   const crit = [["ok3","3 ou 4 phrases"],["opinion","Avis clairement exprimé"],["arg","Avis justifié par un argument"],["exemple","Exemple donné"],["connect","Idées reliées par des connecteurs"]];
   const offline = ver.length ? `<div class="rules">${crit.map(([k,l])=>{ const c = ver.filter(v=>v[k]).length; return `<div class="rule"><span class="t">${l}</span><span class="d">${c} rédaction${c>1?"s":""} sur ${ver.length}</span><span class="chip ${c/ver.length>=.8?"done":c/ver.length>=.5?"wait":"bad"}">${pct(c/ver.length)} %</span></div>`; }).join("")}</div>
@@ -715,13 +779,19 @@ function viewProgress(){
   <p class="muted">Vos résultats restent sur cet appareil. Personne d'autre ne les voit.</p></section>
   <section class="stats">
     <div class="stat"><span class="big">${nL}<small class="muted">/36</small></span><span class="lbl">leçons faites</span></div>
-    <div class="stat"><span class="big">${nW}<small class="muted">/24</small></span><span class="lbl">rédactions corrigées</span></div>
+    <div class="stat"><span class="big">${nW}<small class="muted">/${WRITINGS.length}</small></span><span class="lbl">rédactions corrigées</span></div>
+    <div class="stat"><span class="big">${tDone.length}<small class="muted">/${Object.keys(TEXTS).length}</small></span><span class="lbl">textes corrigés</span></div>
     <div class="stat"><span class="big">${acq}</span><span class="lbl">règles acquises</span></div>
+  </section>
+  <section class="panel"><div class="section-title"><h2>Textes à corriger</h2>${tDone.length?`<span class="muted">${tAvg} % des fautes trouvées en moyenne</span>`:""}</div>
+    ${tDone.length ? `<div class="rules">${tDone.map(w=>{ const st=S.textes[w], n=TEXTS[w].errs.length, r=st.found.length/n;
+      return `<div class="rule"><span class="t">Semaine ${w} · ${esc(TEXTS[w].titre)}</span><span class="d">${st.found.length} fautes trouvées sur ${n} · ${st.wrong.length} mot${st.wrong.length>1?"s":""} touché${st.wrong.length>1?"s":""} sans faute</span><span class="chip ${r>=.8?"done":r>=.5?"wait":"bad"}">${pct(r)} %</span></div>`; }).join("")}</div>`
+      : `<p class="muted">Vos résultats apparaîtront ici après votre premier texte corrigé.</p>`}
   </section>
   <section class="panel"><div class="section-title"><h2>Rédactions</h2>${corr.length?`<span class="muted">moyenne IA fond ${avg("fond")} · forme ${avg("forme")}</span>`:""}</div>${bars}${last.length && ver.length ? offline : ""}</section>
   <section class="panel">
     <h2>Règles de grammaire</h2>
-    <p class="muted" style="font-size:.9rem">Une règle est <b>acquise</b> quand vous réussissez au moins 80 % des exercices et que la correction ne relève plus d'erreur sur cette règle dans vos 3 dernières rédactions.</p>
+    <p class="muted" style="font-size:.9rem">Une règle est <b>acquise</b> quand vous réussissez au moins 80 % des exercices et que vous ne faites plus d'erreur sur cette règle dans vos 3 dernières rédactions ou textes corrigés. Une faute manquée dans un texte compte comme une erreur.</p>
     <div class="rules">${rulesHtml}</div>
   </section>`;
 }
@@ -819,6 +889,75 @@ function bindLesson(id){
     const t = $("#typed"); if(t && !t.readOnly) t.focus({preventScroll:true});
   });
   $("#retry")?.addEventListener("click",()=>{ quizState = freshQuiz(L); persistQuiz(id); render(); $(".steps")?.scrollIntoView({block:"start"}); });
+}
+
+/* ---- Texte à corriger : on touche les mots fautifs ---- */
+let textToast = null, toastTimer = null;
+function textState(w){ return S.textes[w] ||= {found:[], wrong:[], done:false}; }
+function viewText(w){
+  const T = TEXTS[w];
+  if(!T) return `<a class="back" href="#semaine">‹ Ma semaine</a><p>Texte introuvable.</p>`;
+  const st = S.textes[w] || {found:[], wrong:[], done:false};
+  const n = T.errs.length, f = st.found.length;
+  let k = 0; // numéro des mots sans faute, stable d'un affichage à l'autre
+  const body = T.paras.map(parts => `<p>${parts.map(pt => {
+    if(pt.err != null){
+      const e = T.errs[pt.err], isF = st.found.includes(pt.err);
+      if(isF || st.done) return `<span class="tok ${isF ? "found" : "missed"}" data-e="${pt.err}"><s>${esc(e.faux)}</s> <b>${esc(e.correct)}</b></span>`;
+      return `<span class="tok" data-e="${pt.err}">${esc(e.faux)}</span>`;
+    }
+    return pt.txt.split(/(\s+)/).map(ch => {
+      if(!ch || /^\s+$/.test(ch)) return ch;
+      const id = k++;
+      return `<span class="tok${st.wrong.includes(id) ? " nope" : ""}" data-k="${id}">${esc(ch)}</span>`;
+    }).join("");
+  }).join("")}</p>`).join("");
+  const ruleLink = r => LESSONS[r] ? `<a href="#lecon-${r}">Revoir : ${esc(RULE[r].t)} ›</a>` : "";
+  let toast = "";
+  if(textToast?.type === "found"){ const e = T.errs[textToast.i];
+    toast = `<div class="toast ok" role="status"><b>Faute trouvée :</b> <s>${esc(e.faux)}</s> → <b class="to">${esc(e.correct)}</b><br><span>${esc(e.why)}</span></div>`; }
+  else if(textToast?.type === "nope") toast = `<div class="toast" role="status"><b>Pas de faute ici.</b> Relisez la phrase et cherchez ailleurs.</div>`;
+  const end = st.done ? `
+    <div class="score"><span class="big">${f}/${n}</span><span>${f===n ? "Bravo, vous avez trouvé toutes les fautes." : `fautes trouvées. Les ${n-f} fautes manquées sont surlignées en orange dans le texte.`} ${st.wrong.length ? `${st.wrong.length} mot${st.wrong.length>1?"s":""} touché${st.wrong.length>1?"s":""} sans faute.` : ""}</span></div>
+    <section class="panel"><h3>La correction</h3>${T.errs.map((e,i)=>`<div class="err">
+      <div class="fix"><span class="chip ${st.found.includes(i)?"done":"wait"}">${st.found.includes(i)?"Trouvée":"Manquée"}</span><span class="from">${esc(e.faux)}</span><span aria-hidden="true">→</span><span class="to">${esc(e.correct)}</span></div>
+      <span class="expl">${esc(e.why)}</span>${ruleLink(e.regle)}</div>`).join("")}</section>
+    <button class="btn ghost" id="treset">Recommencer ce texte</button>`
+    : `<button class="btn ${textToast?.type==="confirm" ? "" : "ghost"}" id="tfinish">${textToast?.type==="confirm" ? `Confirmer : afficher les ${n-f} fautes restantes` : "J'ai fini : voir la correction"}</button>`;
+  return `<a class="back" href="#semaine">‹ Ma semaine</a>
+  <section class="stack"><div class="eyebrow">Semaine ${T.w} · texte à corriger</div><h1>${esc(T.titre)}</h1>
+  <p class="muted">Ce texte contient <b>${n} fautes</b>. Touchez chaque mot qui vous semble faux : la correction apparaît. Attention, un mot correct touché compte comme une erreur.</p></section>
+  <div class="thead"><span><b class="tab">${f}/${n}</b> fautes trouvées</span><span class="muted tab">${st.wrong.length} sans faute</span></div>
+  <div class="meter"><i style="width:${pct(f/n)}%"></i></div>
+  <article class="textsheet" id="textbody">${body}</article>
+  ${end}${toast}`;
+}
+function bindText(w){
+  const T = TEXTS[w]; if(!T) return;
+  const show = t => { textToast = t; render(); clearTimeout(toastTimer); if(t && t.type!=="confirm") toastTimer = setTimeout(()=>{ textToast = null; $(".toast")?.remove(); }, t.type==="nope" ? 2500 : 6000); };
+  $("#textbody").addEventListener("click", ev => {
+    const t = ev.target.closest(".tok"); if(!t) return;
+    const st = textState(w);
+    if(t.dataset.e != null){
+      const i = +t.dataset.e;
+      if(!st.done && !st.found.includes(i)){
+        st.found.push(i);
+        if(st.found.length === T.errs.length){ st.done = true; st.date = Date.now(); }
+        save();
+      }
+      show({type:"found", i});
+    } else if(!st.done){
+      const id = +t.dataset.k;
+      if(!st.wrong.includes(id)){ st.wrong.push(id); save(); }
+      show({type:"nope"});
+    }
+  });
+  $("#tfinish")?.addEventListener("click", ()=>{
+    const st = textState(w);
+    if(textToast?.type !== "confirm" && st.found.length < T.errs.length){ show({type:"confirm"}); return; }
+    st.done = true; st.date = Date.now(); save(); show(null); scrollTo(0,0);
+  });
+  $("#treset")?.addEventListener("click", ()=>{ S.textes[w] = {found:[], wrong:[], done:false}; save(); show(null); scrollTo(0,0); });
 }
 
 /* ---- Rédaction ---- */
