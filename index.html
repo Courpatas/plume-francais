@@ -336,6 +336,8 @@ r1:{
     {t:"saisie",q:"Le jour ___ j'ai passé mon oral, il pleuvait.",a:["où"],why:"« où » indique ici un moment ; « ou bien » est impossible."},
     {t:"saisie",q:"Cette réforme ___ des conséquences sur les étudiants.",a:["a"],why:"« Cette réforme avait des conséquences » → a."},
     {t:"saisie",q:"Elle travaille ___ temps partiel.",a:["à"],why:"« travaille avait temps partiel » est impossible → à."},
+    {t:"saisie",q:"___ a souvent tort de réviser au dernier moment.",a:["on"],why:"C'est le sujet du verbe : « Il a souvent tort » → on."},
+    {t:"saisie",q:"Préférez-vous le partiel écrit ___ l'oral ?",a:["ou"],why:"C'est un choix : « ou bien l'oral »."},
     {t:"corrige",src:"Il à réussi son examen et il est content.",a:["Il a réussi son examen et il est content."],why:"« Il avait réussi » → a. Le reste de la phrase était juste."},
     {t:"corrige",src:"Les professeurs on expliqué la règle.",a:["Les professeurs ont expliqué la règle."],why:"« Les professeurs avaient expliqué » → ont."},
     {t:"corrige",src:"Ou se trouve la salle de cours ?",a:["Où se trouve la salle de cours ?"],why:"On demande un lieu : où, avec l'accent."}
@@ -372,6 +374,8 @@ r2:{
     {t:"saisie",q:"Vous ___ souvent en retard. (arriver)",a:["arrivez"],why:"Le sujet est « vous » : « vous vendez »."},
     {t:"saisie",q:"Le document ___ par le professeur est en ligne. (déposer)",a:["déposé"],why:"Employé comme adjectif : « le document vendu »."},
     {t:"saisie",q:"Elle a décidé de ___ ses études. (continuer)",a:["continuer"],why:"Après « de » → infinitif : « décidé de vendre »."},
+    {t:"saisie",q:"Je vais ___ mes notes ce soir. (réviser)",a:["réviser"],why:"Après « aller » → infinitif : « je vais vendre »."},
+    {t:"saisie",q:"Le stage ___ par l'université est rémunéré. (proposer)",a:["proposé"],why:"Employé comme adjectif : « le stage vendu par l'université »."},
     {t:"corrige",src:"Il faut travaillé régulièrement.",a:["Il faut travailler régulièrement."],why:"« Il faut vendre » → infinitif en -er."},
     {t:"corrige",src:"J'ai commencer mon stage lundi.",a:["J'ai commencé mon stage lundi."],why:"« J'ai vendu » → participe passé en -é."},
     {t:"corrige",src:"Pour réussir, il faut bien organisé son temps.",a:["Pour réussir, il faut bien organiser son temps."],why:"« Il faut bien vendre » → infinitif en -er."}
@@ -412,11 +416,22 @@ r3:{
     {t:"saisie",q:"Les étudiantes ont ___ leur stage. (terminer)",a:["terminé"],why:"Avec avoir, pas d'accord avec le sujet ; le COD « leur stage » est après."},
     {t:"saisie",q:"La lettre que tu as ___ m'a touché. (écrire)",a:["écrite"],why:"« que » (= la lettre) est placé avant : accord au féminin."},
     {t:"saisie",q:"Mes sœurs sont ___ à Paris. (aller)",a:["allées"],why:"Avec être, accord avec « mes sœurs » : féminin pluriel."},
+    {t:"saisie",q:"Les solutions que vous avez ___ sont efficaces. (trouver)",a:["trouvées"],why:"« que » (= les solutions) est placé avant : accord au féminin pluriel."},
+    {t:"saisie",q:"Nous avons ___ nos dossiers à temps. (déposer)",a:["déposé"],why:"Avec avoir, le COD « nos dossiers » est placé après : pas d'accord."},
     {t:"corrige",src:"Les étudiants ont réussis l'examen.",a:["Les étudiants ont réussi l'examen."],why:"Avec avoir, jamais d'accord avec le sujet."},
     {t:"corrige",src:"Elle est parti en Erasmus.",a:["Elle est partie en Erasmus."],why:"Avec être, accord avec le sujet féminin « elle »."},
     {t:"corrige",src:"Les erreurs que j'ai fait sont nombreuses.",a:["Les erreurs que j'ai faites sont nombreuses."],why:"« que » (= les erreurs) est placé avant : accord au féminin pluriel."}
   ]}
 };
+
+/* Ordre des exercices : on alterne un choix multiple et une question au clavier
+   (phrases à trou d'abord, phrases à corriger à la fin, les plus difficiles). */
+for(const L of Object.values(LESSONS)){
+  const qcm = L.quiz.filter(x=>!x.t), typed = [...L.quiz.filter(x=>x.t==="saisie"), ...L.quiz.filter(x=>x.t==="corrige")];
+  const out = [];
+  for(let i=0; i<Math.max(qcm.length, typed.length); i++){ if(qcm[i]) out.push(qcm[i]); if(typed[i]) out.push(typed[i]); }
+  L.quiz = out;
+}
 
 /* ============ STOCKAGE LOCAL (sur l'appareil de l'étudiant) ============ */
 const KEY = "plume-v1";
