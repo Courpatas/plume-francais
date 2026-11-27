@@ -424,6 +424,1400 @@ r3:{
   ]}
 };
 
+/* ============ LEÇONS DES SEMAINES 2 À 12 (fichiers src/lecons/) ============
+   Forme compacte :
+   [question, [options], index de la bonne réponse, explication]  → choix multiple (options mélangées)
+   ["S", phrase à trou, réponse(s), explication, options?]          → mot à écrire au clavier
+   ["C", phrase fausse, correction(s), explication, options?]       → phrase à corriger au clavier
+   options : {strict:true} vérifie ponctuation et majuscules ; {lab:"…"} change l'intitulé. */
+function seeded(str){ let h = 2166136261; for(const c of str){ h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+  return () => { h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909); return (h >>> 0) / 4294967296; }; }
+function mkQ(x){
+  if(!Array.isArray(x)) return x;
+  const [a0, a1, a2, a3, opt] = x;
+  if(a0 === "S") return {t:"saisie", q:a1, a:[].concat(a2), why:a3, ...(opt||{})};
+  if(a0 === "C") return {t:"corrige", src:a1, a:[].concat(a2), why:a3, ...(opt||{})};
+  const rnd = seeded(a0 + a1.join("|")), idx = a1.map((_, i) => i);
+  for(let i = idx.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  return {q:a0, o:idx.map(i => a1[i]), a:idx.indexOf(a2), why:a3, ...(opt||{})};
+}
+function addLessons(obj){ for(const [id, L] of Object.entries(obj)) LESSONS[id] = {...L, quiz:L.quiz.map(mkQ)}; }
+/* --- semaine-02.js --- */
+{
+// Semaine 2 : ce/se, ces/ses, c'est/s'est · leur/leurs · quel/qu'elle
+addLessons({
+r4:{
+  regle:`<p>Ces mots se prononcent de la même façon. On les distingue par leur <b>nature</b> : déterminant, pronom ou verbe.</p>
+  <div class="rulebox"><dl class="pair">
+    <dt>ce</dt><dd>déterminant devant un nom (<i>ce livre</i>) ou pronom (<i>ce que, ce qui</i>) → on peut ajouter <mark>-là</mark> : ce livre-là</dd>
+    <dt>se</dt><dd>pronom devant un verbe pronominal → on peut dire <mark>je me</mark> : il se lève / je me lève</dd>
+    <dt>ces</dt><dd>démonstratif pluriel : celles-là, ceux-là → <mark>ces livres-là</mark></dd>
+    <dt>ses</dt><dd>possessif pluriel : les siens, les siennes → au singulier <mark>son, sa</mark></dd>
+    <dt>c'est</dt><dd>= <mark>cela est</mark> : c'est difficile</dd>
+    <dt>s'est</dt><dd>verbe pronominal au passé composé → on peut dire <mark>je me suis</mark> : il s'est trompé</dd>
+  </dl></div>`,
+  expl:`<p>Le bon réflexe : <b>regarder le mot qui suit</b>. Devant un verbe, c'est souvent <i>se</i> ou <i>s'est</i>. Devant un nom, c'est <i>ce, ces</i> ou <i>ses</i>.</p>
+  <div class="ex">
+    <p class="ok">Il <b>se</b> prépare à l'oral. <span class="muted">(je me prépare)</span></p>
+    <p class="ok"><b>Ce</b> que je retiens, <b>c'est</b> la méthode. <span class="muted">(cela est la méthode)</span></p>
+    <p class="ko">Il c'est trompé de salle.</p>
+    <p class="ok">Il <b>s'est</b> trompé de salle. <span class="muted">(je me suis trompé)</span></p>
+    <p class="ok">L'auteur défend <b>ses</b> idées. <span class="muted">(les siennes)</span></p>
+    <p class="ok">Regardez <b>ces</b> chiffres. <span class="muted">(ces chiffres-là)</span></p>
+  </div>
+  <div class="tip"><b>Astuce :</b> pour hésiter moins entre <i>ces</i> et <i>ses</i>, mettez la phrase au singulier. <i>Ses</i> devient <i>son / sa</i>, <i>ces</i> devient <i>ce / cette</i>.</div>`,
+  quiz:[
+    ["Il ___ trompé de salle.", ["s'est","c'est"], 0, "« Je me suis trompé » → s'est."],
+    ["Le professeur a présenté ___ excuses aux étudiants.", ["ses","ces"], 0, "Ce sont les excuses du professeur : les siennes → ses."],
+    ["___ difficile de rédiger une synthèse.", ["C'est","S'est"], 0, "« Cela est difficile » → c'est."],
+    ["Elle ___ inscrite en master.", ["s'est","c'est"], 0, "« Je me suis inscrite » → s'est."],
+    ["___ que je retiens, c'est la méthode.", ["Ce","Se"], 0, "Pronom suivi de « que » → ce."],
+    ["Regardez ___ graphiques-là : ils montrent une hausse.", ["ces","ses"], 0, "« ces graphiques-là » : démonstratif."],
+    ["Les étudiants ___ réunissent le jeudi.", ["se","ce"], 0, "« Je me réunis » → se, devant un verbe."],
+    ["Chaque chercheur publie ___ travaux en ligne.", ["ses","ces"], 0, "Les travaux du chercheur : les siens → ses."],
+    ["Le débat ___ déroulé dans le calme.", ["s'est","c'est"], 0, "« se dérouler » au passé composé → s'est."],
+    ["___ livre a changé ma vision de l'histoire.", ["Ce","Se"], 0, "Devant un nom : « ce livre-là »."],
+    ["S", "Il ___ souvenu de la règle juste à temps.", "s'est", "« Je me suis souvenu » → s'est."],
+    ["S", "___ une erreur fréquente à l'écrit.", "c'est", "« Cela est une erreur » → c'est."],
+    ["S", "Elle a rangé ___ affaires avant de partir.", "ses", "Ce sont ses affaires à elle : les siennes → ses."],
+    ["S", "___ étudiants-là ont tous réussi.", "ces", "« -là » montre qu'on désigne : démonstratif → ces."],
+    ["S", "Il ne sait pas ___ qu'il veut faire.", "ce", "Pronom devant « que » → ce."],
+    ["S", "Le groupe ___ forme en début d'année.", "se", "« Je me forme » → se, devant un verbe."],
+    ["S", "Le climat ___ réchauffé depuis un siècle.", "s'est", "« se réchauffer » au passé composé → s'est."],
+    ["C", "Il c'est trompé dans son calcul.", "Il s'est trompé dans son calcul.", "« Je me suis trompé » → s'est."],
+    ["C", "Se que je propose est simple.", "Ce que je propose est simple.", "Devant « que », c'est le pronom ce."],
+    ["C", "L'étudiant a oublié ces clés chez lui.", "L'étudiant a oublié ses clés chez lui.", "Ce sont ses clés à lui : les siennes → ses."]
+  ]},
+r5:{
+  regle:`<p><i>Leur</i> peut être un <b>pronom</b> ou un <b>déterminant possessif</b>. Seul le déterminant peut prendre un <i>s</i>.</p>
+  <div class="rulebox"><dl class="pair">
+    <dt>leur</dt><dd><b>pronom</b> devant un verbe (= à eux, à elles) → <b>toujours invariable</b>. On peut dire <mark>lui</mark> : je leur parle / je lui parle</dd>
+    <dt>leur</dt><dd><b>déterminant</b> devant un nom singulier : un seul objet pour plusieurs personnes → <i>leur maison</i></dd>
+    <dt>leurs</dt><dd><b>déterminant</b> devant un nom pluriel : plusieurs objets → <i>leurs enfants</i></dd>
+    <dt>les leurs</dt><dd>pronom possessif pluriel : <i>nos idées et les leurs</i></dd>
+  </dl></div>`,
+  expl:`<h3>La méthode</h3>
+  <ul>
+    <li><b>Devant un verbe ?</b> Remplacez par « lui ». Si ça marche, c'est le pronom : <b>leur</b>, sans s.</li>
+    <li><b>Devant un nom ?</b> Regardez si le nom est au singulier ou au pluriel, et accordez.</li>
+  </ul>
+  <div class="ex">
+    <p class="ok">Le jury <b>leur</b> a annoncé les résultats. <span class="muted">(lui a annoncé)</span></p>
+    <p class="ko">Je leurs ai envoyé un message.</p>
+    <p class="ok">Les candidats ont rendu <b>leurs</b> copies. <span class="muted">(plusieurs copies)</span></p>
+    <p class="ok">Les deux sœurs vivent avec <b>leur</b> mère. <span class="muted">(une seule mère)</span></p>
+  </div>
+  <div class="tip"><b>À retenir :</b> « leurs » ne se place <b>jamais</b> devant un verbe.</div>`,
+  quiz:[
+    ["Le professeur ___ a rendu les copies.", ["leur","leurs"], 0, "Devant un verbe : « lui a rendu » → leur, invariable."],
+    ["Les étudiants ont présenté ___ projets.", ["leurs","leur"], 0, "Devant un nom pluriel → leurs."],
+    ["Les deux sœurs vivent avec ___ mère.", ["leur","leurs"], 0, "Une seule mère pour les deux → leur."],
+    ["Je ___ ai expliqué la consigne.", ["leur","leurs"], 0, "« Je lui ai expliqué » → leur."],
+    ["Les chercheurs publient ___ résultats.", ["leurs","leur"], 0, "Plusieurs résultats → leurs."],
+    ["Nos méthodes sont différentes des ___.", ["leurs","leur"], 0, "Pronom possessif pluriel : les leurs."],
+    ["Dites-___ de venir.", ["leur","leurs"], 0, "« Dites-lui » → leur, pronom."],
+    ["Les candidats ont oublié ___ convocation.", ["leur","leurs"], 0, "Le nom est au singulier (une convocation chacun) → leur."],
+    ["Ils ___ ont donné ___ avis.", ["leur … leur","leurs … leurs","leurs … leur"], 0, "Pronom devant le verbe → leur ; « avis » ici singulier → leur."],
+    ["Les élus défendent ___ intérêts.", ["leurs","leur"], 0, "Plusieurs intérêts → leurs."],
+    ["S", "Le jury ___ a annoncé les résultats.", "leur", "Devant un verbe : « lui a annoncé » → leur."],
+    ["S", "Les étudiantes ont rendu ___ mémoires.", "leurs", "Plusieurs mémoires → leurs."],
+    ["S", "Je ___ téléphonerai demain.", "leur", "« Je lui téléphonerai » → leur."],
+    ["S", "Les parents accompagnent ___ enfants.", "leurs", "Plusieurs enfants → leurs."],
+    ["S", "Les deux frères ont vendu ___ maison.", "leur", "Une seule maison → leur."],
+    ["S", "Mon avis diffère du ___.", "leur", "Pronom possessif singulier : le leur."],
+    ["S", "Je ___ ai prêté mes notes.", "leur", "« Je lui ai prêté » → leur."],
+    ["C", "Je leurs ai envoyé un message.", "Je leur ai envoyé un message.", "Devant un verbe, leur est toujours invariable."],
+    ["C", "Les étudiants ont reçu leur diplômes.", "Les étudiants ont reçu leurs diplômes.", "« diplômes » est au pluriel → leurs."],
+    ["C", "Les enseignants leurs donnent des conseils.", "Les enseignants leur donnent des conseils.", "« Ils lui donnent » → leur, invariable."]
+  ]},
+r6:{
+  regle:`<p><i>Quel</i> et <i>qu'elle</i> se prononcent pareil, mais l'un accompagne un nom, l'autre contient un pronom.</p>
+  <div class="rulebox"><dl class="pair">
+    <dt>quel</dt><dd>déterminant ou pronom interrogatif ou exclamatif. Il s'accorde avec le nom : <mark>quel, quelle, quels, quelles</mark></dd>
+    <dt>qu'elle</dt><dd>= que + elle. On peut dire <mark>qu'il</mark> : je pense qu'elle a raison / qu'il a raison</dd>
+    <dt>quel que</dt><dd>en deux mots devant « soit » : <i>quel que soit le sujet, quelles que soient les difficultés</i></dd>
+  </dl></div>`,
+  expl:`<p>Le test : <b>remplacez par « qu'il »</b>. Si la phrase reste correcte, écrivez <i>qu'elle</i>. Sinon, c'est <i>quel</i>, que l'on accorde avec le nom qu'il accompagne.</p>
+  <div class="ex">
+    <p class="ok"><b>Quelle</b> est votre spécialité ? <span class="muted">(« qu'il est votre spécialité » est impossible)</span></p>
+    <p class="ok">Je pense <b>qu'elle</b> viendra. <span class="muted">(qu'il viendra)</span></p>
+    <p class="ok"><b>Quelles</b> sont les causes de la crise ? <span class="muted">(accord avec « causes »)</span></p>
+    <p class="ko">Quelque soit le sujet, il faut argumenter.</p>
+    <p class="ok"><b>Quel que</b> soit le sujet, il faut argumenter.</p>
+  </div>
+  <div class="tip"><b>Astuce :</b> dans « quel que soit », <i>quel</i> s'accorde avec le sujet de « soit » : <i>quelle que soit la question</i>, <i>quels que soient les résultats</i>.</div>`,
+  quiz:[
+    ["___ est votre spécialité ?", ["Quelle","Qu'elle"], 0, "« Qu'il est votre spécialité » est impossible → quelle, accordé avec « spécialité »."],
+    ["Je pense ___ a raison.", ["qu'elle","quelle"], 0, "« Je pense qu'il a raison » → qu'elle."],
+    ["___ sont les causes de la crise ?", ["Quelles","Quels"], 0, "Accord avec « causes », féminin pluriel."],
+    ["___ résultats avez-vous obtenus ?", ["Quels","Quelles"], 0, "Accord avec « résultats », masculin pluriel."],
+    ["Il faut ___ révise davantage.", ["qu'elle","quelle"], 0, "« Il faut qu'il révise » → qu'elle."],
+    ["___ belle réussite !", ["Quelle","Qu'elle"], 0, "Exclamation devant un nom féminin → quelle."],
+    ["Les notes ___ a obtenues sont excellentes.", ["qu'elle","quelles"], 0, "« les notes qu'il a obtenues » → qu'elle."],
+    ["___ que soit la question, répondez avec précision.", ["Quelle","Quel"], 0, "Accord avec « la question » → quelle que soit."],
+    ["___ que soient les difficultés, il persévère.", ["Quelles","Quels"], 0, "Accord avec « les difficultés » → quelles que soient."],
+    ["Je ne sais pas ___ livre choisir.", ["quel","quelle"], 0, "Accord avec « livre », masculin singulier."],
+    ["S", "___ heure est-il ?", "quelle", "Accord avec « heure », féminin singulier."],
+    ["S", "Je crois ___ viendra demain.", "qu'elle", "« Je crois qu'il viendra » → qu'elle."],
+    ["S", "___ sont vos objectifs ?", "quels", "Accord avec « objectifs », masculin pluriel."],
+    ["S", "Les étudiantes disent ___ sont prêtes.", "qu'elles", "« qu'ils sont prêts » → qu'elles."],
+    ["S", "___ que soit votre avis, argumentez-le.", "quel", "Accord avec « votre avis », masculin singulier."],
+    ["S", "À ___ page se trouve la citation ?", "quelle", "Accord avec « page », féminin singulier."],
+    ["S", "La thèse ___ défend est originale.", "qu'elle", "« la thèse qu'il défend » → qu'elle."],
+    ["C", "Qu'elle est la date de l'examen ?", "Quelle est la date de l'examen ?", "Interrogatif accordé avec « date » → quelle."],
+    ["C", "Il faut quelle parte tôt.", "Il faut qu'elle parte tôt.", "« Il faut qu'il parte » → qu'elle."],
+    ["C", "Quelque soit le sujet, il faut argumenter.", "Quel que soit le sujet, il faut argumenter.", "Devant « soit » : quel que, en deux mots, accordé avec « le sujet »."]
+  ]}
+});
+
+}
+/* --- semaine-03.js --- */
+{
+// Semaine 3 : accord sujet-verbe · tout · même
+addLessons({
+r7:{
+  regle:`<p>Le verbe s'accorde <b>toujours avec son sujet</b>, même quand le sujet est loin du verbe ou placé après lui.</p>
+  <div class="rulebox"><dl class="pair">
+    <dt>éloigné</dt><dd>cherchez le vrai sujet en posant « qui est-ce qui ? » : <i>Les <mark>résultats</mark> de l'enquête menée auprès des étudiants <mark>montrent</mark>…</i></dd>
+    <dt>inversé</dt><dd>le sujet peut suivre le verbe : <i>Où <mark>sont</mark> passés les <mark>dossiers</mark> ?</i></dd>
+    <dt>qui</dt><dd>le verbe s'accorde avec le mot que <i>qui</i> remplace : <i>C'est <mark>moi</mark> qui <mark>ai</mark> raison.</i></dd>
+    <dt>et</dt><dd>plusieurs sujets → verbe au pluriel ; <i>toi et moi</i> → <i>nous</i> : <i>Toi et moi sommes d'accord.</i></dd>
+  </dl></div>`,
+  expl:`<p>À l'oral, on accorde souvent avec le mot le plus proche du verbe. À l'écrit, c'est une erreur très visible dans les phrases longues.</p>
+  <div class="ex">
+    <p class="ko">Les résultats de l'étude montre une baisse.</p>
+    <p class="ok">Les <b>résultats</b> de l'étude <b>montrent</b> une baisse. <span class="muted">(qui est-ce qui montre ? les résultats)</span></p>
+    <p class="ok">La <b>liste</b> des candidats <b>est</b> affichée. <span class="muted">(c'est la liste qui est affichée)</span></p>
+    <p class="ok">Ainsi <b>se terminent</b> les <b>débats</b>.</p>
+    <p class="ko">C'est moi qui a rédigé ce rapport.</p>
+  </div>
+  <div class="tip"><b>Astuce :</b> mettez entre parenthèses tout ce qui sépare le sujet du verbe, puis relisez : « Les résultats (de l'étude) montrent ».</div>`,
+  quiz:[
+    ["Les résultats de cette enquête ___ inquiétants.", ["sont","est"], 0, "Le sujet est « les résultats » → sont."],
+    ["La liste des candidats admis ___ affichée.", ["est","sont"], 0, "C'est la liste qui est affichée → est."],
+    ["C'est moi qui ___ rédigé ce rapport.", ["ai","a"], 0, "« qui » remplace « moi » → j'ai, donc ai."],
+    ["Où ___ les documents que je cherche ?", ["sont","est"], 0, "Sujet inversé : « les documents sont »."],
+    ["Le directeur et son adjoint ___ absents.", ["sont","est"], 0, "Deux sujets → pluriel."],
+    ["C'est nous qui ___ raison.", ["avons","ont"], 0, "« qui » remplace « nous » → avons."],
+    ["Les conseils que me ___ mes professeurs m'ont aidé.", ["donnent","donne"], 0, "Sujet inversé : « mes professeurs donnent »."],
+    ["Dans ce rapport ___ plusieurs erreurs.", ["figurent","figure"], 0, "Sujet inversé : « plusieurs erreurs figurent »."],
+    ["Chacun des participants ___ son avis.", ["donne","donnent"], 0, "Le sujet est « chacun », singulier."],
+    ["Toi et moi ___ du même avis.", ["sommes","sont"], 0, "Toi et moi = nous → sommes."],
+    ["S", "Les membres du jury ___ délibéré. (avoir, présent)", "ont", "Le sujet est « les membres » → ont."],
+    ["S", "C'est vous qui ___ la parole. (prendre, présent)", "prenez", "« qui » remplace « vous » → prenez."],
+    ["S", "Les difficultés que ___ les étudiants sont nombreuses. (rencontrer, présent)", "rencontrent", "Sujet inversé : « les étudiants rencontrent »."],
+    ["S", "Le nombre de candidats ___ chaque année. (augmenter, présent)", "augmente", "Le sujet est « le nombre », singulier."],
+    ["S", "Ma sœur et moi ___ en master. (être, présent)", "sommes", "Ma sœur et moi = nous → sommes."],
+    ["S", "Ainsi ___ les débats. (se terminer, présent)", "se terminent", "Sujet inversé : « les débats se terminent »."],
+    ["S", "Les étudiants qui ___ en retard doivent signer. (arriver, présent)", "arrivent", "« qui » remplace « les étudiants » → arrivent."],
+    ["C", "Les résultats de l'étude montre une baisse.", "Les résultats de l'étude montrent une baisse.", "Le sujet est « les résultats », pluriel."],
+    ["C", "C'est moi qui a raison.", "C'est moi qui ai raison.", "« qui » remplace « moi » → j'ai, donc ai."],
+    ["C", "Que pense les étudiants de cette réforme ?", "Que pensent les étudiants de cette réforme ?", "Sujet inversé : « les étudiants pensent »."]
+  ]},
+r8:{
+  regle:`<p><i>Tout</i> s'accorde quand il accompagne un nom ou le remplace. Il reste <b>invariable</b> quand il signifie « tout à fait, très ».</p>
+  <div class="rulebox"><dl class="pair">
+    <dt>déterminant</dt><dd>accord avec le nom : <i>tout le groupe, toute la classe, <mark>tous</mark> les étudiants, <mark>toutes</mark> les copies</i></dd>
+    <dt>pronom</dt><dd><i>Ils sont venus, <mark>tous</mark> étaient prêts.</i></dd>
+    <dt>adverbe</dt><dd>= tout à fait, très → invariable : <i>il est <mark>tout</mark> fier, elle est <mark>tout</mark> émue</i></dd>
+    <dt>exception</dt><dd>devant un adjectif féminin qui commence par une consonne ou un h aspiré : <i>elle est <mark>toute</mark> contente, elles sont <mark>toutes</mark> honteuses</i></dd>
+  </dl></div>`,
+  expl:`<h3>La méthode</h3>
+  <ul>
+    <li><b>Tout est devant un nom ou un déterminant ?</b> Accordez : tous les jours, toute la page.</li>
+    <li><b>Tout est devant un adjectif ?</b> Remplacez par « tout à fait ». Il reste invariable, sauf devant un adjectif féminin commençant par une consonne.</li>
+  </ul>
+  <div class="ex">
+    <p class="ko">Tout les étudiants ont réussi.</p>
+    <p class="ok"><b>Tous</b> les étudiants ont réussi.</p>
+    <p class="ok">Elle est <b>tout</b> étonnée. <span class="muted">(voyelle → invariable)</span></p>
+    <p class="ok">Elle est <b>toute</b> surprise. <span class="muted">(consonne → accord pour l'oreille)</span></p>
+  </div>
+  <div class="tip"><b>Expressions figées :</b> <i>tout le monde, à tout prix, en tout cas, tout à fait, tous les jours, toutes les semaines</i>.</div>`,
+  quiz:[
+    ["___ les étudiants sont présents.", ["Tous","Tout"], 0, "Devant « les étudiants », masculin pluriel → tous."],
+    ["J'ai lu ___ la bibliographie.", ["toute","tout"], 0, "Devant « la bibliographie », féminin → toute."],
+    ["Il est ___ fier de son mémoire.", ["tout","tous"], 0, "= tout à fait fier → adverbe invariable."],
+    ["Elle est ___ contente de son stage.", ["toute","tout"], 0, "Adjectif féminin qui commence par une consonne → toute."],
+    ["Elle est ___ émue.", ["tout","toute"], 0, "Adjectif qui commence par une voyelle → tout, invariable."],
+    ["___ copie doit être rendue avant midi.", ["Toute","Tout"], 0, "= chaque copie → toute, accordé avec « copie »."],
+    ["Les candidats sont venus, ___ étaient prêts.", ["tous","tout"], 0, "Pronom qui remplace « les candidats » → tous."],
+    ["En ___ cas, il faut argumenter.", ["tout","tous"], 0, "Expression figée : en tout cas."],
+    ["Il travaille ___ les jours.", ["tous","tout"], 0, "Devant « les jours » → tous."],
+    ["Ces règles sont ___ simples.", ["toutes","tout"], 0, "Adjectif féminin qui commence par une consonne → toutes."],
+    ["S", "___ le monde peut progresser.", "tout", "Expression figée : tout le monde."],
+    ["S", "J'ai relu ___ mes notes.", "toutes", "Devant « mes notes », féminin pluriel → toutes."],
+    ["S", "Elle est ___ heureuse de sa réussite.", "tout", "« heureuse » commence par un h muet : tout reste invariable."],
+    ["S", "___ les semaines, il y a un exercice.", "toutes", "Devant « les semaines », féminin pluriel → toutes."],
+    ["S", "Il faut réussir à ___ prix.", "tout", "Expression figée : à tout prix."],
+    ["S", "___ ces livres sont à la bibliothèque.", "tous", "Devant « ces livres », masculin pluriel → tous."],
+    ["S", "La classe ___ entière a participé.", "tout", "= tout à fait entière, devant une voyelle → tout."],
+    ["C", "Tout les étudiants ont réussi.", "Tous les étudiants ont réussi.", "Devant « les étudiants » → tous."],
+    ["C", "Elle a lu tout la page.", "Elle a lu toute la page.", "Devant « la page », féminin → toute."],
+    ["C", "Elles sont tout contentes.", "Elles sont toutes contentes.", "Adjectif féminin qui commence par une consonne → toutes."]
+  ]},
+r9:{
+  regle:`<p><i>Même</i> s'accorde quand il est <b>adjectif</b>. Il reste <b>invariable</b> quand il est <b>adverbe</b>.</p>
+  <div class="rulebox"><dl class="pair">
+    <dt>adjectif</dt><dd>= identique, ou après un pronom → accord : <i>les <mark>mêmes</mark> erreurs, eux-<mark>mêmes</mark>, nous-<mark>mêmes</mark></i></dd>
+    <dt>adverbe</dt><dd>= aussi, y compris, jusqu'à → invariable : <i><mark>même</mark> les meilleurs se trompent</i></dd>
+    <dt>vous-même</dt><dd>singulier quand on vouvoie une seule personne ; <i>vous-mêmes</i> pour plusieurs</dd>
+  </dl></div>`,
+  expl:`<p>Le test : <b>remplacez par « aussi » ou « y compris »</b>. Si la phrase garde son sens, <i>même</i> est adverbe et ne prend pas de s.</p>
+  <div class="ex">
+    <p class="ok">Ils font les <b>mêmes</b> choix. <span class="muted">(identiques)</span></p>
+    <p class="ok"><b>Même</b> les experts hésitent. <span class="muted">(y compris les experts)</span></p>
+    <p class="ko">Les étudiants l'ont organisé eux-même.</p>
+    <p class="ok">Les étudiants l'ont organisé eux-<b>mêmes</b>.</p>
+  </div>
+  <div class="tip"><b>À retenir :</b> après un pronom pluriel (<i>nous, vous, eux, elles</i>), <i>mêmes</i> prend un s et un trait d'union.</div>`,
+  quiz:[
+    ["Ils font toujours les ___ erreurs.", ["mêmes","même"], 0, "= erreurs identiques → adjectif, accord."],
+    ["___ les meilleurs étudiants se trompent.", ["Même","Mêmes"], 0, "= y compris les meilleurs → adverbe, invariable."],
+    ["Ils ont rédigé le rapport eux-___.", ["mêmes","même"], 0, "Après « eux » → mêmes."],
+    ["Nous avons les ___ objectifs.", ["mêmes","même"], 0, "= objectifs identiques → mêmes."],
+    ["Elle l'a vérifié elle-___.", ["même","mêmes"], 0, "Après « elle », singulier → même."],
+    ["Les enseignants, ___ les plus exigeants, ont apprécié.", ["même","mêmes"], 0, "= y compris les plus exigeants → invariable."],
+    ["Madame, vous l'avez dit vous-___.", ["même","mêmes"], 0, "Vouvoiement d'une seule personne → même."],
+    ["Ce sont les ___ questions que l'an dernier.", ["mêmes","même"], 0, "= questions identiques → mêmes."],
+    ["Il travaille ___ le dimanche.", ["même","mêmes"], 0, "= aussi le dimanche → invariable."],
+    ["Mes collègues et moi, nous-___, avons proposé ce projet.", ["mêmes","même"], 0, "Après « nous » → mêmes."],
+    ["S", "Ils ont tous les ___ notes.", "mêmes", "= notes identiques → mêmes."],
+    ["S", "___ les experts ne sont pas d'accord.", "même", "= y compris les experts → même."],
+    ["S", "Elles l'ont reconnu elles-___.", "mêmes", "Après « elles » → mêmes."],
+    ["S", "Il l'a écrit lui-___.", "même", "Après « lui », singulier → même."],
+    ["S", "Nous utilisons les ___ méthodes.", "mêmes", "= méthodes identiques → mêmes."],
+    ["S", "Il révise ___ pendant les vacances.", "même", "= aussi pendant les vacances → même."],
+    ["S", "Les étudiants eux-___ ont demandé plus d'exercices.", "mêmes", "Après « eux » → mêmes."],
+    ["C", "Ils ont fait les même choix.", "Ils ont fait les mêmes choix.", "= choix identiques → mêmes."],
+    ["C", "Les étudiants l'ont organisé eux-même.", "Les étudiants l'ont organisé eux-mêmes.", "Après « eux » → mêmes."],
+    ["C", "Mêmes les experts hésitent.", "Même les experts hésitent.", "= y compris les experts → invariable."]
+  ]}
+});
+
+}
+/* --- semaine-04.js --- */
+{
+// Semaine 4 : futur ou conditionnel · subjonctif · concordance des temps
+addLessons({
+r10:{
+  regle:`<p>Avec <i>je</i>, le futur et le conditionnel se prononcent presque pareil : <i>-rai</i> et <i>-rais</i>. Leur sens est différent.</p>
+  <div class="rulebox"><dl class="pair">
+    <dt>-rai</dt><dd><b>futur</b> : un fait certain ou prévu → <i>Demain, je <mark>rendrai</mark> mon dossier.</i></dd>
+    <dt>-rais</dt><dd><b>conditionnel</b> : hypothèse, souhait, politesse → <i>Je <mark>voudrais</mark> savoir… Si j'avais le temps, je <mark>lirais</mark>.</i></dd>
+    <dt>si</dt><dd>jamais de futur ni de conditionnel juste après <i>si</i> : <mark>si + présent → futur</mark> ; <mark>si + imparfait → conditionnel</mark></dd>
+  </dl></div>`,
+  expl:`<p>Le test : <b>remplacez « je » par « nous »</b>. On entend alors la différence : <i>nous partirons</i> (futur) / <i>nous partirions</i> (conditionnel).</p>
+  <div class="ex">
+    <p class="ok">L'an prochain, je <b>partirai</b> en Erasmus. <span class="muted">(nous partirons)</span></p>
+    <p class="ok">À ta place, je <b>partirais</b>. <span class="muted">(nous partirions)</span></p>
+    <p class="ko">Si j'aurais su, je serais venu.</p>
+    <p class="ok">Si j'<b>avais</b> su, je <b>serais</b> venu.</p>
+    <p class="ok">Il a dit qu'il <b>viendrait</b>. <span class="muted">(futur vu depuis le passé → conditionnel)</span></p>
+  </div>
+  <div class="tip"><b>Formule de politesse :</b> à l'écrit, « je voudrais », « j'aimerais », « je souhaiterais » sont au conditionnel, avec un s.</div>`,
+  quiz:[
+    ["Demain, je ___ mon dossier. (envoyer)", ["enverrai","enverrais"], 0, "Fait prévu → futur : nous enverrons."],
+    ["Si j'avais le temps, je ___ un master. (faire)", ["ferais","ferai"], 0, "Si + imparfait → conditionnel : nous ferions."],
+    ["Je ___ savoir si le cours est maintenu. (vouloir, politesse)", ["voudrais","voudrai"], 0, "Politesse → conditionnel."],
+    ["Si tu révises, tu ___. (réussir)", ["réussiras","réussirais"], 0, "Si + présent → futur."],
+    ["L'an prochain, je ___ à Lyon. (étudier)", ["étudierai","étudierais"], 0, "Fait prévu → futur : nous étudierons."],
+    ["À ta place, je ___ autrement. (agir)", ["agirais","agirai"], 0, "Hypothèse → conditionnel : nous agirions."],
+    ["Si j'___ su, je serais venu.", ["avais","aurais"], 0, "Jamais de conditionnel après si → imparfait ou plus-que-parfait."],
+    ["Il a dit qu'il ___ le lendemain. (venir)", ["viendrait","viendra"], 0, "Futur vu depuis le passé → conditionnel."],
+    ["Quand j'aurai mon diplôme, je ___ un emploi. (chercher)", ["chercherai","chercherais"], 0, "Fait prévu → futur : nous chercherons."],
+    ["Si nous partions plus tôt, nous ___ à l'heure. (arriver)", ["arriverions","arriverons"], 0, "Si + imparfait → conditionnel."],
+    ["S", "Je te ___ dès que possible. (répondre, futur)", "répondrai", "Fait prévu : je répondrai, nous répondrons."],
+    ["S", "Si j'étais ministre, je ___ les frais d'inscription. (supprimer)", "supprimerais", "Si + imparfait → conditionnel."],
+    ["S", "J'___ vous poser une question. (aimer, politesse)", "aimerais", "Politesse → conditionnel : j'aimerais."],
+    ["S", "Si tu viens, je te ___ mes notes. (prêter)", "prêterai", "Si + présent → futur."],
+    ["S", "Si j'___ plus de temps, je lirais davantage. (avoir)", "avais", "Après si → imparfait, pas de conditionnel."],
+    ["S", "Lundi prochain, je ___ mon stage. (commencer)", "commencerai", "Fait prévu → futur : nous commencerons."],
+    ["S", "Elle pensait qu'il ___. (pleuvoir)", "pleuvrait", "Futur vu depuis le passé → conditionnel."],
+    ["C", "Si j'aurais su, je serais venu.", "Si j'avais su, je serais venu.", "Jamais de conditionnel après si."],
+    ["C", "Demain, je serais à l'heure, c'est promis.", "Demain, je serai à l'heure, c'est promis.", "Engagement certain → futur : nous serons."],
+    ["C", "Si je pourrais, je partirais.", "Si je pouvais, je partirais.", "Après si → imparfait."]
+  ]},
+r11:{
+  regle:`<p>Certaines conjonctions sont <b>toujours suivies du subjonctif</b> : elles expriment le but, la concession, la condition ou un fait qui n'a pas encore eu lieu.</p>
+  <div class="rulebox"><dl class="pair">
+    <dt>but</dt><dd><i>pour que, afin que</i> → pour que tu <mark>puisses</mark></dd>
+    <dt>concession</dt><dd><i>bien que, quoique</i> → bien qu'il <mark>soit</mark> tard</dd>
+    <dt>temps</dt><dd><i>avant que, jusqu'à ce que</i> → avant qu'il <mark>parte</mark></dd>
+    <dt>verbes</dt><dd><i>il faut que, je veux que, je doute que</i> → il faut que tu <mark>viennes</mark></dd>
+    <dt>mais</dt><dd><b>après que</b> + indicatif (le fait est réel) : <i>après qu'il <mark>est</mark> parti</i></dd>
+  </dl></div>`,
+  expl:`<p>Pour vérifier, <b>remplacez le verbe par « faire » ou « venir »</b> : on entend le subjonctif (<i>qu'il fasse, qu'il vienne</i>).</p>
+  <div class="ex">
+    <p class="ko">Bien qu'il est malade, il est venu.</p>
+    <p class="ok">Bien qu'il <b>soit</b> malade, il est venu.</p>
+    <p class="ok">Je parle fort pour que tout le monde m'<b>entende</b>. <span class="muted">(pour qu'il vienne)</span></p>
+    <p class="ok">Je <b>pense</b> qu'il <b>a</b> raison. <span class="muted">(certitude → indicatif)</span></p>
+    <p class="ok">Je <b>doute</b> qu'il <b>ait</b> raison. <span class="muted">(doute → subjonctif)</span></p>
+  </div>
+  <div class="tip"><b>Formes à connaître :</b> être → que je sois, que nous soyons ; avoir → que j'aie, qu'ils aient ; faire → que je fasse ; pouvoir → que je puisse ; aller → que j'aille.</div>`,
+  quiz:[
+    ["Bien qu'il ___ fatigué, il continue.", ["soit","est"], 0, "Bien que + subjonctif."],
+    ["Je travaille pour que tu ___ réussir.", ["puisses","peux"], 0, "Pour que + subjonctif."],
+    ["Avant qu'il ne ___ trop tard, inscrivez-vous.", ["soit","est"], 0, "Avant que + subjonctif."],
+    ["Après qu'il ___ parti, la réunion a repris.", ["est","soit"], 0, "Après que + indicatif : le départ est un fait réel."],
+    ["Il faut que nous ___ ce dossier. (finir)", ["finissions","finissons"], 0, "Il faut que + subjonctif."],
+    ["Je doute qu'il ___ raison.", ["ait","a"], 0, "Doute → subjonctif."],
+    ["Je pense qu'il ___ raison.", ["a","ait"], 0, "Penser (forme affirmative) → indicatif."],
+    ["Afin que chacun ___ comprendre, j'explique.", ["puisse","peut"], 0, "Afin que + subjonctif."],
+    ["Quoiqu'elle ___ peur, elle prend la parole.", ["ait","a"], 0, "Quoique + subjonctif."],
+    ["Il est certain que ce projet ___ utile.", ["est","soit"], 0, "Certitude → indicatif."],
+    ["S", "Bien qu'il ___ tard, nous travaillons encore. (être)", "soit", "Bien que + subjonctif : qu'il soit."],
+    ["S", "Je reste jusqu'à ce que tu ___ ton travail. (finir)", "finisses", "Jusqu'à ce que + subjonctif."],
+    ["S", "Il faut que vous ___ à l'heure. (venir)", "veniez", "Il faut que + subjonctif : que vous veniez."],
+    ["S", "Pour que le projet ___, il faut un budget. (réussir)", "réussisse", "Pour que + subjonctif."],
+    ["S", "Je veux qu'il ___ ses devoirs. (faire)", "fasse", "Vouloir que + subjonctif : qu'il fasse."],
+    ["S", "Avant que nous ___, relisez votre copie. (partir)", "partions", "Avant que + subjonctif : que nous partions."],
+    ["S", "Bien qu'ils ___ raison, personne ne les écoute. (avoir)", "aient", "Bien que + subjonctif : qu'ils aient."],
+    ["C", "Bien qu'il est malade, il est venu.", "Bien qu'il soit malade, il est venu.", "Bien que + subjonctif."],
+    ["C", "Il faut que tu fais attention.", "Il faut que tu fasses attention.", "Il faut que + subjonctif."],
+    ["C", "Je parle fort pour que tout le monde m'entend.", "Je parle fort pour que tout le monde m'entende.", "Pour que + subjonctif."]
+  ]},
+r12:{
+  regle:`<p>Quand le verbe principal est <b>au passé</b>, le verbe de la subordonnée change de temps. C'est la concordance des temps.</p>
+  <div class="rulebox"><dl class="pair">
+    <dt>présent</dt><dd>devient <mark>imparfait</mark> : il dit qu'il <i>est</i> malade → il a dit qu'il <i>était</i> malade</dd>
+    <dt>passé composé</dt><dd>devient <mark>plus-que-parfait</mark> : il dit qu'il <i>a fini</i> → il a dit qu'il <i>avait fini</i></dd>
+    <dt>futur</dt><dd>devient <mark>conditionnel</mark> : il dit qu'il <i>viendra</i> → il a dit qu'il <i>viendrait</i></dd>
+  </dl></div>`,
+  expl:`<p>Si le verbe principal est au présent ou au futur, on garde le temps logique. Le décalage n'a lieu que s'il est <b>au passé</b> (imparfait, passé composé, passé simple).</p>
+  <div class="ex">
+    <p class="ok">Elle <b>pense</b> qu'il <b>viendra</b> demain.</p>
+    <p class="ok">Elle <b>pensait</b> qu'il <b>viendrait</b> le lendemain.</p>
+    <p class="ko">Il a dit qu'il viendra demain.</p>
+    <p class="ok">Il a expliqué qu'il <b>avait envoyé</b> son dossier la veille.</p>
+  </div>
+  <div class="tip"><b>Les repères changent aussi :</b> aujourd'hui → ce jour-là ; demain → le lendemain ; hier → la veille.</div>`,
+  quiz:[
+    ["Il a dit qu'il ___ malade.", ["était","est"], 0, "Verbe principal au passé : présent → imparfait."],
+    ["Elle pense qu'il ___ demain.", ["viendra","viendrait"], 0, "Verbe principal au présent : on garde le futur."],
+    ["Elle pensait qu'il ___ le lendemain.", ["viendrait","viendra"], 0, "Verbe principal au passé : futur → conditionnel."],
+    ["Il a expliqué qu'il ___ son dossier la veille.", ["avait envoyé","a envoyé"], 0, "Passé composé → plus-que-parfait."],
+    ["Je sais que tu ___ raison.", ["as","avais"], 0, "Verbe principal au présent → présent."],
+    ["Je savais que tu ___ raison.", ["avais","as"], 0, "Verbe principal au passé → imparfait."],
+    ["Le ministre a annoncé que la réforme ___ en 2027.", ["entrerait en vigueur","entre en vigueur"], 0, "Futur vu depuis le passé → conditionnel."],
+    ["On m'a dit que le cours ___ annulé la veille.", ["avait été","a été"], 0, "Action antérieure dans le passé → plus-que-parfait."],
+    ["Il affirme qu'il ___ hier.", ["est venu","était venu"], 0, "Verbe principal au présent : on garde le passé composé."],
+    ["Elle croyait que les résultats ___ affichés.", ["étaient","sont"], 0, "Verbe principal au passé → imparfait."],
+    ["S", "Il a dit qu'il ___ fatigué. (être)", "était", "Présent → imparfait."],
+    ["S", "Je pensais que tu ___ plus tôt. (venir, conditionnel)", "viendrais", "Futur vu depuis le passé → conditionnel."],
+    ["S", "Elle a répondu qu'elle ___ déjà lu ce livre. (avoir)", "avait", "Passé composé → plus-que-parfait : avait lu."],
+    ["S", "Ils savaient que l'examen du lendemain ___ difficile. (être)", "serait", "Futur vu depuis le passé → conditionnel."],
+    ["S", "Il croit que tu ___ raison. (avoir, présent)", "as", "Verbe principal au présent → présent."],
+    ["S", "Le professeur a annoncé que les notes ___ publiées la semaine suivante. (être)", "seraient", "Futur vu depuis le passé → conditionnel."],
+    ["S", "Je croyais que vous ___ déjà partis. (être)", "étiez", "Verbe principal au passé → imparfait : vous étiez partis."],
+    ["C", "Il a dit qu'il viendra le lendemain.", ["Il a dit qu'il viendrait le lendemain."], "Verbe principal au passé : futur → conditionnel."],
+    ["C", "Elle pensait que le cours commence à 8 heures.", "Elle pensait que le cours commençait à 8 heures.", "Verbe principal au passé : présent → imparfait."],
+    ["C", "Je savais qu'il a échoué l'année précédente.", "Je savais qu'il avait échoué l'année précédente.", "Passé composé → plus-que-parfait."]
+  ]}
+});
+
+}
+/* --- semaine-05.js --- */
+{
+// Semaine 5 : participe passé des pronominaux · participe passé + infinitif · adjectifs de couleur
+addLessons({
+r13:{
+  regle:`<p>Les verbes pronominaux se conjuguent avec <i>être</i>, mais leur participe passé s'accorde souvent <b>comme avec avoir</b>.</p>
+  <div class="rulebox"><dl class="pair">
+    <dt>toujours</dt><dd>verbes qui n'existent qu'à la forme pronominale (<i>se souvenir, s'enfuir, s'absenter, se méfier</i>) → accord avec le sujet : <i>elle s'est <mark>souvenue</mark></i></dd>
+    <dt>se = COD</dt><dd>accord avec le sujet : <i>elle s'est <mark>préparée</mark></i> (elle a préparé qui ? elle-même)</dd>
+    <dt>se = COI</dt><dd>pas d'accord : <i>elles se sont <mark>parlé</mark></i> (parlé à qui ? à elles)</dd>
+    <dt>COD après</dt><dd>pas d'accord : <i>elle s'est <mark>lavé</mark> les mains</i></dd>
+  </dl></div>`,
+  expl:`<h3>La méthode</h3>
+  <ul>
+    <li>Remplacez <b>être</b> par <b>avoir</b> : <i>elle s'est lavée → elle a lavé elle-même</i>.</li>
+    <li>Posez la question « qui ? » ou « quoi ? » après le participe.</li>
+    <li>Si le COD est placé <b>avant</b> (souvent <i>se</i>), accordez. S'il est après, ou s'il n'y en a pas, n'accordez pas.</li>
+  </ul>
+  <div class="ex">
+    <p class="ok">Elles se sont <b>rencontrées</b> en Erasmus. <span class="muted">(rencontré qui ? se, placé avant)</span></p>
+    <p class="ko">Elles se sont parlées pendant une heure.</p>
+    <p class="ok">Ils se sont <b>posé</b> des questions. <span class="muted">(posé quoi ? des questions, placé après)</span></p>
+    <p class="ok">Les questions qu'ils se sont <b>posées</b>… <span class="muted">(que = les questions, placé avant)</span></p>
+  </div>
+  <div class="tip"><b>Verbes avec « à » :</b> se parler, se téléphoner, se sourire, se succéder, se plaire, se nuire, se mentir → participe <b>toujours invariable</b>.</div>`,
+  quiz:[
+    ["Elle s'est ___ de la date.", ["souvenue","souvenu"], 0, "« se souvenir » n'existe qu'à la forme pronominale → accord avec le sujet."],
+    ["Ils se sont ___ au téléphone.", ["parlé","parlés"], 0, "On parle à quelqu'un : se = COI → invariable."],
+    ["Elle s'est ___ les mains.", ["lavé","lavée"], 0, "Le COD « les mains » est placé après → pas d'accord."],
+    ["Elle s'est ___ avant de sortir.", ["préparée","préparé"], 0, "Elle a préparé qui ? elle-même (se), placé avant → accord."],
+    ["Les deux candidates se sont ___ pendant l'oral.", ["souri","souries"], 0, "On sourit à quelqu'un → invariable."],
+    ["Elles se sont ___ en Erasmus.", ["rencontrées","rencontré"], 0, "Rencontré qui ? se (elles), placé avant → accord."],
+    ["Ils se sont ___ des questions.", ["posé","posés"], 0, "COD « des questions » placé après → pas d'accord."],
+    ["Les questions qu'ils se sont ___ étaient pertinentes.", ["posées","posé"], 0, "« que » = les questions, placé avant → accord."],
+    ["La réunion s'est ___ dans le calme.", ["déroulée","déroulé"], 0, "« se dérouler » : accord avec le sujet « la réunion »."],
+    ["Ils se sont ___ des mails.", ["écrit","écrits"], 0, "COD « des mails » placé après → pas d'accord."],
+    ["S", "Elles se sont ___ tard. (lever)", "levées", "Elles ont levé qui ? elles-mêmes, placé avant → accord."],
+    ["S", "Nous nous sommes ___ des conseils. (donner)", "donné", "COD « des conseils » placé après → pas d'accord."],
+    ["S", "Elle s'est ___ de partir. (dépêcher)", "dépêchée", "« se dépêcher » : accord avec le sujet."],
+    ["S", "Ils se sont ___ la main. (serrer)", "serré", "COD « la main » placé après → pas d'accord."],
+    ["S", "Les étudiantes se sont ___ à l'atelier. (inscrire)", "inscrites", "Elles ont inscrit qui ? elles-mêmes → accord."],
+    ["S", "Elles se sont ___ tout l'après-midi. (téléphoner)", "téléphoné", "On téléphone à quelqu'un → invariable."],
+    ["S", "Elle s'est ___ une jambe au ski. (casser)", "cassé", "COD « une jambe » placé après → pas d'accord."],
+    ["C", "Elles se sont parlées pendant une heure.", "Elles se sont parlé pendant une heure.", "On parle à quelqu'un → invariable."],
+    ["C", "Elle s'est souvenu de la consigne.", "Elle s'est souvenue de la consigne.", "« se souvenir » : accord avec le sujet."],
+    ["C", "Elle s'est lavée les cheveux.", "Elle s'est lavé les cheveux.", "COD « les cheveux » placé après → pas d'accord."]
+  ]},
+r14:{
+  regle:`<p>Quand un participe passé employé avec <i>avoir</i> est suivi d'un <b>infinitif</b>, il s'accorde seulement si le COD placé avant <b>fait l'action</b> de l'infinitif.</p>
+  <div class="rulebox"><dl class="pair">
+    <dt>accord</dt><dd>le COD fait l'action : <i>les musiciens que j'ai <mark>entendus</mark> jouer</i> (ce sont les musiciens qui jouent)</dd>
+    <dt>pas d'accord</dt><dd>le COD subit l'action : <i>la chanson que j'ai <mark>entendu</mark> chanter</i> (la chanson ne chante pas)</dd>
+    <dt>fait</dt><dd>suivi d'un infinitif, <b>toujours invariable</b> : <i>elle s'est <mark>fait</mark> opérer</i></dd>
+    <dt>pu, dû, voulu</dt><dd>invariables quand un infinitif est sous-entendu : <i>tous les efforts que j'ai <mark>pu</mark> (faire)</i></dd>
+  </dl></div>`,
+  expl:`<p>Le test : remplacez par une phrase avec <b>« en train de »</b>. Si le COD est en train de faire l'action, accordez.</p>
+  <div class="ex">
+    <p class="ok">La comédienne que j'ai <b>vue</b> jouer. <span class="muted">(la comédienne est en train de jouer)</span></p>
+    <p class="ok">La pièce que j'ai <b>vu</b> jouer. <span class="muted">(la pièce ne joue pas : on la joue)</span></p>
+    <p class="ko">Elle s'est faite opérer hier.</p>
+    <p class="ok">Elle s'est <b>fait</b> opérer hier.</p>
+  </div>
+  <div class="tip"><b>Depuis 1990,</b> <i>laissé</i> suivi d'un infinitif peut aussi rester invariable : <i>elle s'est laissé convaincre</i>.</div>`,
+  quiz:[
+    ["Les étudiants que j'ai ___ parler étaient convaincants.", ["entendus","entendu"], 0, "Ce sont les étudiants qui parlent → accord."],
+    ["La conférence que j'ai ___ annoncer a été annulée.", ["entendu","entendue"], 0, "La conférence n'annonce pas : on l'annonce → invariable."],
+    ["Elle s'est ___ aider par un tuteur.", ["fait","faite"], 0, "« fait » suivi d'un infinitif est toujours invariable."],
+    ["Les dossiers que j'ai ___ envoyer sont arrivés.", ["fait","faits"], 0, "« fait » + infinitif → invariable."],
+    ["J'ai fait tous les efforts que j'ai ___.", ["pu","pus"], 0, "Infinitif sous-entendu (faire) → invariable."],
+    ["La comédienne que j'ai ___ jouer était remarquable.", ["vue","vu"], 0, "C'est la comédienne qui joue → accord."],
+    ["La pièce que j'ai ___ jouer était remarquable.", ["vu","vue"], 0, "La pièce est jouée par d'autres → invariable."],
+    ["Les enfants que nous avons ___ partir étaient tristes.", ["vus","vu"], 0, "Ce sont les enfants qui partent → accord."],
+    ["Les maisons que j'ai ___ construire sont modernes.", ["fait","faites"], 0, "« fait » + infinitif → invariable."],
+    ["Il a lu tous les livres qu'il a ___.", ["dû","dus"], 0, "Infinitif sous-entendu (lire) → invariable."],
+    ["S", "Les élèves que j'ai ___ chanter étaient doués. (écouter)", "écoutés", "Ce sont les élèves qui chantent → accord."],
+    ["S", "Elle s'est ___ conseiller par son directeur. (faire)", "fait", "« fait » + infinitif → invariable."],
+    ["S", "La lettre que j'ai ___ écrire est partie. (faire)", "fait", "« fait » + infinitif → invariable."],
+    ["S", "Les oiseaux que j'ai ___ voler étaient des cigognes. (voir)", "vus", "Ce sont les oiseaux qui volent → accord."],
+    ["S", "J'ai pris toutes les notes que j'ai ___. (pouvoir)", "pu", "Infinitif sous-entendu (prendre) → invariable."],
+    ["S", "La chanson que j'ai ___ chanter était connue. (entendre)", "entendu", "La chanson ne chante pas → invariable."],
+    ["S", "Les étudiantes que j'ai ___ débattre étaient brillantes. (voir)", "vues", "Ce sont les étudiantes qui débattent → accord."],
+    ["C", "Elle s'est faite opérer hier.", "Elle s'est fait opérer hier.", "« fait » + infinitif → toujours invariable."],
+    ["C", "Les efforts que j'ai pus faire ont payé.", "Les efforts que j'ai pu faire ont payé.", "Le COD « que » est celui de « faire », pas de « pu » → invariable."],
+    ["C", "Les chanteuses que j'ai entendu chanter étaient excellentes.", "Les chanteuses que j'ai entendues chanter étaient excellentes.", "Ce sont les chanteuses qui chantent → accord."]
+  ]},
+r15:{
+  regle:`<p>Un adjectif de couleur <b>simple</b> s'accorde. Une couleur qui vient d'un <b>nom</b>, ou une couleur <b>composée</b>, reste invariable.</p>
+  <div class="rulebox"><dl class="pair">
+    <dt>simple</dt><dd>accord : <i>des robes <mark>vertes</mark>, des murs <mark>gris</mark></i></dd>
+    <dt>nom</dt><dd>invariable : <i>des pulls <mark>marron</mark>, des rideaux <mark>orange</mark>, des sacs <mark>crème</mark></i></dd>
+    <dt>exceptions</dt><dd><i>rose, mauve, pourpre, fauve, écarlate</i> s'accordent : <i>des fleurs <mark>roses</mark></i></dd>
+    <dt>composé</dt><dd>invariable : <i>des chemises <mark>bleu clair</mark>, des voitures <mark>vert foncé</mark>, des yeux <mark>bleu-vert</mark></i></dd>
+  </dl></div>`,
+  expl:`<p>Demandez-vous si la couleur est aussi le nom d'un objet : <i>orange</i> (le fruit), <i>marron</i> (la châtaigne), <i>crème</i>, <i>citron</i>, <i>cerise</i>… Si oui, elle reste invariable, sauf les exceptions.</p>
+  <div class="ex">
+    <p class="ko">Il porte des chaussettes oranges.</p>
+    <p class="ok">Il porte des chaussettes <b>orange</b>. <span class="muted">(de la couleur de l'orange)</span></p>
+    <p class="ok">Des joues <b>roses</b>. <span class="muted">(exception)</span></p>
+    <p class="ok">Des robes <b>bleu clair</b>. <span class="muted">(couleur composée)</span></p>
+  </div>
+  <div class="tip"><b>Astuce :</b> on peut sous-entendre « couleur » : des pulls (couleur) marron, des robes (d'un) bleu clair.</div>`,
+  quiz:[
+    ["Elle porte des chaussures ___.", ["noires","noir"], 0, "Couleur simple → accord."],
+    ["Il a les yeux ___.", ["marron","marrons"], 0, "« marron » vient d'un nom → invariable."],
+    ["Des chemises ___.", ["bleu clair","bleues claires"], 0, "Couleur composée → invariable."],
+    ["Des fleurs ___.", ["roses","rose"], 0, "« rose » fait partie des exceptions : il s'accorde."],
+    ["Des rideaux ___.", ["orange","oranges"], 0, "« orange » vient d'un nom → invariable."],
+    ["Des voitures ___.", ["vert foncé","vertes foncées"], 0, "Couleur composée → invariable."],
+    ["Des pages ___.", ["blanches","blanc"], 0, "Couleur simple → accord."],
+    ["Des pulls ___.", ["crème","crèmes"], 0, "« crème » vient d'un nom → invariable."],
+    ["Des joues ___.", ["écarlates","écarlate"], 0, "« écarlate » fait partie des exceptions : il s'accorde."],
+    ["Des stylos ___.", ["bleu-vert","bleus-verts"], 0, "Deux couleurs réunies → invariable."],
+    ["S", "Des feuilles ___. (jaune)", "jaunes", "Couleur simple → accord."],
+    ["S", "Des sacs ___. (marron)", "marron", "« marron » vient d'un nom → invariable."],
+    ["S", "Des robes ___. (rouge foncé)", "rouge foncé", "Couleur composée → invariable."],
+    ["S", "Des tulipes ___. (mauve)", "mauves", "« mauve » fait partie des exceptions : il s'accorde."],
+    ["S", "Des chaises ___. (orange)", "orange", "« orange » vient d'un nom → invariable."],
+    ["S", "Des murs ___. (gris)", "gris", "Couleur simple ; « gris » ne change pas au masculin pluriel."],
+    ["S", "Des écharpes ___. (vert pomme)", "vert pomme", "Couleur composée → invariable."],
+    ["C", "Il porte des chaussettes oranges.", "Il porte des chaussettes orange.", "« orange » vient d'un nom → invariable."],
+    ["C", "Elle a acheté des robes bleues claires.", "Elle a acheté des robes bleu clair.", "Couleur composée → invariable."],
+    ["C", "Ses yeux marrons sont expressifs.", "Ses yeux marron sont expressifs.", "« marron » vient d'un nom → invariable."]
+  ]}
+});
+
+}
+/* --- semaine-06.js --- */
+{
+// Semaine 6 : pronoms relatifs · virgule · majuscules
+const P = {strict:true}; // ponctuation et majuscules vérifiées
+addLessons({
+r16:{
+  regle:`<p>Le pronom relatif dépend de la <b>fonction</b> du mot qu'il remplace dans la subordonnée.</p>
+  <div class="rulebox"><dl class="pair">
+    <dt>qui</dt><dd>sujet : <i>l'étudiant <mark>qui</mark> parle</i></dd>
+    <dt>que</dt><dd>COD : <i>le livre <mark>que</mark> je lis</i></dd>
+    <dt>dont</dt><dd>remplace un complément introduit par <b>de</b> : parler de, avoir besoin de, être fier de → <i>le livre <mark>dont</mark> je parle</i></dd>
+    <dt>où</dt><dd>lieu ou moment : <i>la ville <mark>où</mark> j'habite, le jour <mark>où</mark> il est parti</i></dd>
+    <dt>lequel</dt><dd>après une préposition : <i>le projet <mark>sur lequel</mark> je travaille</i> ; avec à : <mark>auquel, à laquelle, auxquels</mark></dd>
+  </dl></div>`,
+  expl:`<p>Pour choisir, <b>reconstruisez la phrase simple</b> : « je parle <u>du</u> livre » → <i>dont</i> ; « je travaille <u>sur</u> le projet » → <i>sur lequel</i> ; « je pense <u>à</u> la question » → <i>à laquelle</i>.</p>
+  <div class="ex">
+    <p class="ko">C'est le livre dont je t'en ai parlé.</p>
+    <p class="ok">C'est le livre <b>dont</b> je t'ai parlé. <span class="muted">(dont remplace déjà « de ce livre »)</span></p>
+    <p class="ko">C'est ce que j'ai besoin.</p>
+    <p class="ok">C'est ce <b>dont</b> j'ai besoin. <span class="muted">(avoir besoin de)</span></p>
+    <p class="ok">Le colloque <b>auquel</b> j'ai assisté. <span class="muted">(assister à)</span></p>
+  </div>
+  <div class="tip"><b>Erreur fréquente :</b> ne jamais mettre « en » dans une phrase avec « dont » : ils remplacent tous les deux un complément avec « de ».</div>`,
+  quiz:[
+    ["Le livre ___ je parle est épuisé.", ["dont","que"], 0, "Parler de → dont."],
+    ["La ville ___ je suis né est petite.", ["où","dont"], 0, "Lieu → où."],
+    ["Le projet ___ je travaille est ambitieux.", ["sur lequel","dont"], 0, "Travailler sur → sur lequel."],
+    ["C'est l'outil ___ j'ai besoin.", ["dont","que"], 0, "Avoir besoin de → dont."],
+    ["Le jour ___ il est arrivé, il pleuvait.", ["où","que"], 0, "Moment → où."],
+    ["La question ___ je pense est complexe.", ["à laquelle","dont"], 0, "Penser à → à laquelle."],
+    ["Ce ___ je me souviens, c'est son sourire.", ["dont","que"], 0, "Se souvenir de → dont."],
+    ["Les raisons pour ___ il a démissionné restent floues.", ["lesquelles","laquelle"], 0, "Après « pour », accord avec « les raisons » → lesquelles."],
+    ["Le colloque ___ j'ai assisté était passionnant.", ["auquel","duquel"], 0, "Assister à → auquel."],
+    ["L'étudiant ___ le mémoire a été primé est ici.", ["dont","que"], 0, "Le mémoire de l'étudiant → dont."],
+    ["S", "Voici le dossier ___ je t'ai parlé.", "dont", "Parler de → dont."],
+    ["S", "La salle ___ se déroule l'examen est au deuxième étage.", "où", "Lieu → où."],
+    ["S", "C'est une méthode ___ je suis fier.", "dont", "Être fier de → dont."],
+    ["S", "Le stylo avec ___ j'écris est neuf.", "lequel", "Après « avec », masculin singulier → lequel."],
+    ["S", "La conférence ___ je participe a lieu demain.", "à laquelle", "Participer à → à laquelle."],
+    ["S", "C'est ce ___ j'ai besoin.", "dont", "Avoir besoin de → dont."],
+    ["S", "L'époque ___ nous vivons est complexe.", "où", "Moment → où."],
+    ["C", "C'est le livre dont je t'en ai parlé.", "C'est le livre dont je t'ai parlé.", "« dont » remplace déjà le complément : supprimez « en »."],
+    ["C", "C'est ce que j'ai besoin.", "C'est ce dont j'ai besoin.", "Avoir besoin de → dont."],
+    ["C", "Le cours que je m'intéresse est en ligne.", "Le cours auquel je m'intéresse est en ligne.", "S'intéresser à → auquel."]
+  ]},
+r17:{
+  regle:`<p>La virgule marque une pause logique. Elle sépare ou isole, mais elle ne coupe jamais un lien grammatical essentiel.</p>
+  <div class="rulebox"><dl class="pair">
+    <dt>oui</dt><dd>dans une énumération : <i>des cahiers<mark>,</mark> des stylos et une calculatrice</i></dd>
+    <dt>oui</dt><dd>après un complément ou un connecteur en début de phrase : <i>Après le cours<mark>,</mark> … / Cependant<mark>,</mark> …</i></dd>
+    <dt>oui</dt><dd>pour isoler une précision : <i>Paris<mark>,</mark> capitale de la France<mark>,</mark> accueille…</i></dd>
+    <dt>oui</dt><dd>avant <i>mais, car, donc</i> qui relient deux propositions</dd>
+    <dt>non</dt><dd>entre le sujet et le verbe, ni entre le verbe et son complément</dd>
+  </dl></div>`,
+  expl:`<p>À l'écrit universitaire, une virgule mal placée change la lecture. La faute la plus fréquente : <b>séparer un long sujet de son verbe</b>.</p>
+  <div class="ex">
+    <p class="ko">Les étudiants de master, doivent rendre leur mémoire.</p>
+    <p class="ok">Les étudiants de master doivent rendre leur mémoire.</p>
+    <p class="ok">En effet<b>,</b> les résultats sont encourageants.</p>
+    <p class="ok">Il voulait venir<b>,</b> mais il était malade.</p>
+    <p class="ko">J'aime lire, écrire, et débattre.</p>
+  </div>
+  <div class="tip"><b>Typographie :</b> pas d'espace avant la virgule, une espace après. Pas de virgule avant le « et » final d'une énumération simple.</div>`,
+  quiz:[
+    ["Quelle phrase est bien ponctuée ?", ["Les étudiants de master doivent rendre leur mémoire.","Les étudiants de master, doivent rendre leur mémoire."], 0, "Jamais de virgule entre le sujet et le verbe."],
+    ["Quelle phrase est bien ponctuée ?", ["Cependant, cette solution coûte cher.","Cependant cette solution, coûte cher."], 0, "Virgule après le connecteur en tête de phrase, pas avant le verbe."],
+    ["Quelle phrase est bien ponctuée ?", ["J'aime lire, écrire et débattre.","J'aime lire, écrire, et débattre."], 0, "Pas de virgule avant le « et » final d'une énumération."],
+    ["Quelle phrase est bien ponctuée ?", ["Il voulait venir, mais il était malade.","Il voulait venir mais, il était malade."], 0, "La virgule se place avant « mais »."],
+    ["Quelle phrase est bien ponctuée ?", ["Paris, capitale de la France, accueille des millions de touristes.","Paris capitale de la France, accueille des millions de touristes."], 0, "La précision est isolée par deux virgules."],
+    ["Quelle phrase est bien ponctuée ?", ["Le directeur a annoncé une réforme.","Le directeur a annoncé, une réforme."], 0, "Jamais de virgule entre le verbe et son complément."],
+    ["Quelle phrase est bien ponctuée ?", ["Depuis la réforme, les inscriptions ont augmenté.","Depuis la réforme les inscriptions, ont augmenté."], 0, "Virgule après le complément placé en tête."],
+    ["Quelle phrase est bien ponctuée ?", ["Je pense, donc je suis.","Je pense donc, je suis."], 0, "La virgule se place avant « donc »."],
+    ["Quelle phrase est bien ponctuée ?", ["Selon moi, il faut agir.","Selon moi , il faut agir."], 0, "Pas d'espace avant la virgule."],
+    ["Quelle phrase est bien ponctuée ?", ["Les arguments que vous avancez sont solides.","Les arguments, que vous avancez sont solides."], 0, "La relative fait partie du sujet : pas de virgule."],
+    ["C", "Les étudiants de licence, doivent s'inscrire avant lundi.", "Les étudiants de licence doivent s'inscrire avant lundi.", "Supprimez la virgule entre le sujet et le verbe.", P],
+    ["C", "Pourtant cette réforme est contestée.", "Pourtant, cette réforme est contestée.", "Virgule après le connecteur en tête de phrase.", P],
+    ["C", "J'ai acheté des cahiers des stylos et une calculatrice.", "J'ai acheté des cahiers, des stylos et une calculatrice.", "Virgule entre les éléments de l'énumération, sauf avant « et ».", P],
+    ["C", "Il est venu mais il est reparti aussitôt.", "Il est venu, mais il est reparti aussitôt.", "Virgule avant « mais » qui relie deux propositions.", P],
+    ["C", "Mon directeur de mémoire un historien reconnu m'a conseillé.", "Mon directeur de mémoire, un historien reconnu, m'a conseillé.", "La précision est isolée par deux virgules.", P],
+    ["C", "Le professeur a expliqué, la consigne.", "Le professeur a expliqué la consigne.", "Pas de virgule entre le verbe et son complément.", P],
+    ["C", "Après le cours nous irons à la bibliothèque.", "Après le cours, nous irons à la bibliothèque.", "Virgule après le complément placé en tête.", P],
+    ["C", "Il pleuvait donc nous sommes restés.", "Il pleuvait, donc nous sommes restés.", "Virgule avant « donc » qui relie deux propositions.", P],
+    ["C", "En effet les résultats sont encourageants.", "En effet, les résultats sont encourageants.", "Virgule après le connecteur en tête de phrase.", P],
+    ["C", "Le rapport que j'ai lu, est très clair.", "Le rapport que j'ai lu est très clair.", "La relative fait partie du sujet : pas de virgule avant le verbe.", P]
+  ]},
+r18:{
+  regle:`<p>La majuscule signale le début d'une phrase et les <b>noms propres</b>. Beaucoup de mots en prennent à tort.</p>
+  <div class="rulebox"><dl class="pair">
+    <dt>oui</dt><dd>noms de personnes, de lieux, de pays : <i>Marseille, l'Espagne</i></dd>
+    <dt>oui</dt><dd>habitants : <i>les <mark>Français</mark>, une <mark>Italienne</mark></i></dd>
+    <dt>non</dt><dd>adjectifs et langues : <i>le peuple <mark>français</mark>, parler <mark>anglais</mark></i></dd>
+    <dt>non</dt><dd>jours, mois, religions : <i>lundi 3 mars, le christianisme</i></dd>
+    <dt>institution</dt><dd>unique : premier mot seulement → <i>l'État, le Sénat, l'Assemblée nationale</i></dd>
+  </dl></div>`,
+  expl:`<p>Le test : <b>le mot désigne-t-il des personnes ?</b> Si oui (les Français), majuscule. S'il qualifie un nom (un étudiant français) ou désigne une langue (le français), minuscule.</p>
+  <div class="ex">
+    <p class="ok">Les <b>Français</b> parlent <b>français</b>.</p>
+    <p class="ko">La réunion a lieu Lundi 3 Mars.</p>
+    <p class="ok">Elle vit dans le <b>sud</b> de la France. <span class="muted">(direction)</span></p>
+    <p class="ok">Nous étudierons la <b>Révolution française</b>. <span class="muted">(événement historique)</span></p>
+  </div>
+  <div class="tip"><b>Majuscules accentuées :</b> elles gardent leur accent : <i>l'État, À mon avis, Élise</i>.</div>`,
+  quiz:[
+    ["Quelle phrase est correcte ?", ["Les Français aiment le débat.","Les français aiment le débat."], 0, "« Français » désigne les habitants → majuscule."],
+    ["Quelle phrase est correcte ?", ["Il parle couramment anglais.","Il parle couramment Anglais."], 0, "Les langues s'écrivent avec une minuscule."],
+    ["Quelle phrase est correcte ?", ["La réunion a lieu lundi 3 mars.","La réunion a lieu Lundi 3 Mars."], 0, "Jours et mois → minuscule."],
+    ["Quelle phrase est correcte ?", ["Le peuple italien est accueillant.","Le peuple Italien est accueillant."], 0, "Adjectif → minuscule."],
+    ["Quelle phrase est correcte ?", ["Le Sénat a voté la loi.","Le sénat a voté la loi."], 0, "Institution unique → majuscule."],
+    ["Quelle phrase est correcte ?", ["Elle vit dans le sud de la France.","Elle vit dans le Sud de la France."], 0, "Direction suivie d'un nom de lieu → minuscule."],
+    ["Quelle phrase est correcte ?", ["Il a lu Le Rouge et le Noir.","Il a lu le rouge et le noir."], 0, "Titre d'œuvre : majuscule au premier mot (et ici aux noms mis en valeur)."],
+    ["Quelle phrase est correcte ?", ["Le christianisme est né au Proche-Orient.","Le Christianisme est né au proche-orient."], 0, "Religion → minuscule ; région géographique → majuscule."],
+    ["Quelle phrase est correcte ?", ["L'État doit garantir l'égalité.","L'état doit garantir l'égalité."], 0, "L'État (institution) prend une majuscule."],
+    ["Quelle phrase est correcte ?", ["Nous sommes allés en Espagne.","Nous sommes allés en espagne."], 0, "Nom de pays → majuscule."],
+    ["S", "Les ___ sont nombreux à étudier à l'étranger. (allemand)", "Allemands", "Les habitants → majuscule.", P],
+    ["S", "Il apprend le ___ depuis deux ans. (japonais)", "japonais", "Une langue → minuscule.", P],
+    ["S", "Le cours reprend en ___. (septembre)", "septembre", "Les mois → minuscule.", P],
+    ["S", "J'ai rencontré un étudiant ___. (canadien)", "canadien", "Adjectif → minuscule.", P],
+    ["S", "Le ___ a examiné le texte. (sénat)", "Sénat", "Institution unique → majuscule.", P],
+    ["S", "Les vacances commencent ___ prochain. (vendredi)", "vendredi", "Les jours → minuscule.", P],
+    ["S", "Elle est née à ___. (marseille)", "Marseille", "Nom de ville → majuscule.", P],
+    ["C", "Les Étudiants Français partent souvent en Erasmus.", "Les étudiants français partent souvent en Erasmus.", "« étudiants » est un nom commun et « français » un adjectif → minuscules.", P],
+    ["C", "nous parlerons de la révolution française mardi.", "Nous parlerons de la Révolution française mardi.", "Majuscule en début de phrase et à l'événement historique.", P],
+    ["C", "Il habite à paris depuis Janvier.", "Il habite à Paris depuis janvier.", "Ville → majuscule ; mois → minuscule.", P]
+  ]}
+});
+
+}
+/* --- semaine-07.js --- */
+{
+// Semaine 7 : négation · quoique / quoi que · quand / quant / qu'en
+addLessons({
+r19:{
+  regle:`<p>À l'écrit, la négation a <b>toujours deux éléments</b> : <i>ne</i> + <i>pas, plus, jamais, rien, personne, aucun, guère</i>.</p>
+  <div class="rulebox"><dl class="pair">
+    <dt>ne … pas</dt><dd><i>Je <mark>ne</mark> sais <mark>pas</mark>.</i> Devant une voyelle : <i>il <mark>n'</mark>a <mark>jamais</mark> menti</i></dd>
+    <dt>on n'</dt><dd>piège de la liaison : on entend « on a », mais on écrit <mark>on n'a pas</mark>. Test : remplacez <i>on</i> par <i>il</i> → <i>il n'a pas</i></dd>
+    <dt>sujet</dt><dd><i>Personne <mark>n'</mark>est venu. Rien <mark>ne</mark> prouve…</i></dd>
+    <dt>ne explétif</dt><dd>sans valeur négative, registre soutenu : <i>avant qu'il <mark>ne</mark> parte, plus difficile qu'on <mark>ne</mark> le pense</i></dd>
+  </dl></div>`,
+  expl:`<p>À l'oral, on supprime souvent le <i>ne</i>. À l'écrit universitaire, c'est une faute de registre immédiatement sanctionnée.</p>
+  <div class="ex">
+    <p class="ko">J'ai pas compris la consigne.</p>
+    <p class="ok">Je <b>n'</b>ai <b>pas</b> compris la consigne.</p>
+    <p class="ko">On a jamais vu cela.</p>
+    <p class="ok">On <b>n'</b>a <b>jamais</b> vu cela. <span class="muted">(il n'a jamais vu)</span></p>
+    <p class="ok">Partez avant qu'il <b>ne</b> pleuve. <span class="muted">(ne explétif : il ne s'agit pas d'une négation)</span></p>
+  </div>
+  <div class="tip"><b>Astuce :</b> quand vous écrivez <i>pas, plus, jamais, rien</i>, cherchez aussitôt le <i>ne</i> devant le verbe.</div>`,
+  quiz:[
+    ["Quelle phrase est correcte à l'écrit ?", ["On n'a pas le temps.","On a pas le temps."], 0, "« Il n'a pas le temps » → on n'a pas."],
+    ["Il ___ a jamais menti.", ["n'","ne"], 0, "Devant une voyelle, ne devient n'."],
+    ["Quelle phrase est correcte ?", ["Personne n'est venu.","Personne est venu."], 0, "« Personne » sujet appelle « ne »."],
+    ["Quelle phrase est correcte ?", ["On n'en a plus besoin.","On en a plus besoin."], 0, "« Il n'en a plus besoin » → on n'en a plus."],
+    ["Partez avant qu'il ___ pleuve.", ["ne","n'"], 0, "Ne explétif après « avant que »."],
+    ["Il est plus intelligent qu'on ___ le pense.", ["ne","n'"], 0, "Ne explétif après une comparaison."],
+    ["Rien ___ prouve cette hypothèse.", ["ne","n'"], 0, "« Rien » sujet appelle « ne »."],
+    ["Quelle phrase est correcte ?", ["Il n'y a aucun doute.","Il y a aucun doute."], 0, "« aucun » appelle « ne »."],
+    ["Je crains qu'il ___ échoue.", ["n'","ne"], 0, "Ne explétif, élidé devant une voyelle."],
+    ["Quelle phrase est correcte ?", ["On n'est jamais trop prudent.","On est jamais trop prudent."], 0, "« Il n'est jamais » → on n'est jamais."],
+    ["S", "On ___ rien compris. (avoir)", "n'a", "« Il n'a rien compris » → on n'a."],
+    ["S", "Je ___ vu personne. (avoir)", "n'ai", "Négation complète : je n'ai vu personne."],
+    ["S", "Il ___ jamais en retard. (être)", "n'est", "Négation complète : il n'est jamais."],
+    ["S", "On ___ plus le temps. (avoir)", "n'a", "« Il n'a plus le temps » → on n'a."],
+    ["S", "Ce projet ___ aucun intérêt. (présenter)", "ne présente", "« aucun » appelle « ne »."],
+    ["S", "Nous ___ guère d'informations. (avoir)", "n'avons", "Négation complète : nous n'avons guère."],
+    ["S", "On ___ jamais assez prudent. (être)", "n'est", "« Il n'est jamais » → on n'est."],
+    ["C", "J'ai pas compris la consigne.", "Je n'ai pas compris la consigne.", "À l'écrit, la négation a deux éléments."],
+    ["C", "On a jamais vu cela.", "On n'a jamais vu cela.", "« Il n'a jamais vu » → on n'a."],
+    ["C", "Personne a répondu à la question.", "Personne n'a répondu à la question.", "« Personne » sujet appelle « ne »."]
+  ]},
+r20:{
+  regle:`<p><i>Quoique</i> et <i>quoi que</i> se prononcent pareil et sont tous deux suivis du <b>subjonctif</b>. Leur sens est différent.</p>
+  <div class="rulebox"><dl class="pair">
+    <dt>quoique</dt><dd>en un mot = <mark>bien que</mark> : <i>Quoiqu'il soit tard, il travaille.</i></dd>
+    <dt>quoi que</dt><dd>en deux mots = <mark>quelle que soit la chose que</mark> : <i>Quoi que tu dises, je maintiens mon avis.</i></dd>
+  </dl></div>`,
+  expl:`<p>Le test : <b>remplacez par « bien que »</b>. Si la phrase garde son sens, écrivez <i>quoique</i> en un mot. Sinon, écrivez <i>quoi que</i>.</p>
+  <div class="ex">
+    <p class="ok"><b>Quoiqu'</b>elle soit jeune, elle dirige l'équipe. <span class="muted">(bien qu'elle soit jeune)</span></p>
+    <p class="ok"><b>Quoi que</b> vous fassiez, faites-le sérieusement. <span class="muted">(quelle que soit la chose que vous fassiez)</span></p>
+    <p class="ko">Quoique tu dises, je ne changerai pas d'avis.</p>
+  </div>
+  <div class="tip"><b>Élision :</b> devant <i>il, elle, on</i>, on écrit <i>quoiqu'</i> ou <i>quoi qu'</i>.</div>`,
+  quiz:[
+    ["___ il soit tard, il travaille encore.", ["Quoiqu'","Quoi qu'"], 0, "= bien qu'il soit tard → quoiqu'."],
+    ["___ tu fasses, fais-le bien.", ["Quoi que","Quoique"], 0, "= quelle que soit la chose que tu fasses → quoi que."],
+    ["___ elle en pense, la décision est prise.", ["Quoi qu'","Quoiqu'"], 0, "= quelle que soit la chose qu'elle en pense → quoi qu'."],
+    ["Il est venu, ___ malade.", ["quoique","quoi que"], 0, "= bien que malade → quoique."],
+    ["___ il arrive, restez calmes.", ["Quoi qu'","Quoiqu'"], 0, "= quelle que soit la chose qui arrive → quoi qu'."],
+    ["___ fatigué, il a terminé son mémoire.", ["Quoique","Quoi que"], 0, "= bien que fatigué → quoique."],
+    ["___ vous disiez, je maintiens mon avis.", ["Quoi que","Quoique"], 0, "= quelle que soit la chose que vous disiez → quoi que."],
+    ["___ le sujet soit difficile, il a réussi.", ["Quoique","Quoi que"], 0, "= bien que le sujet soit difficile → quoique."],
+    ["Il ne répond jamais, ___ on lui demande.", ["quoi qu'","quoiqu'"], 0, "= quelle que soit la chose qu'on lui demande → quoi qu'."],
+    ["___ elle ait raison, personne ne l'écoute.", ["Quoiqu'","Quoi qu'"], 0, "= bien qu'elle ait raison → quoiqu'."],
+    ["S", "___ tu choisisses, je te soutiendrai.", "quoi que", "= quelle que soit la chose que tu choisisses → quoi que."],
+    ["S", "___ il pleuve, nous sortirons.", "quoiqu'", "= bien qu'il pleuve → quoiqu'."],
+    ["S", "Il a accepté, ___ à contrecœur.", "quoique", "= bien qu'à contrecœur → quoique."],
+    ["S", "___ vous fassiez, faites-le sérieusement.", "quoi que", "= quelle que soit la chose que vous fassiez → quoi que."],
+    ["S", "___ elle soit jeune, elle dirige l'équipe.", "quoiqu'", "= bien qu'elle soit jeune → quoiqu'."],
+    ["S", "___ il dise, il a tort.", "quoi qu'", "= quelle que soit la chose qu'il dise → quoi qu'."],
+    ["S", "Le texte est clair, ___ un peu long.", "quoique", "= bien qu'un peu long → quoique."],
+    ["C", "Quoi qu'il soit malade, il travaille.", "Quoiqu'il soit malade, il travaille.", "= bien qu'il soit malade → quoiqu', en un mot."],
+    ["C", "Quoique tu dises, je ne changerai pas d'avis.", "Quoi que tu dises, je ne changerai pas d'avis.", "= quelle que soit la chose que tu dises → quoi que."],
+    ["C", "Quoique il fasse froid, nous partons.", "Quoiqu'il fasse froid, nous partons.", "Devant « il », on élide : quoiqu'."]
+  ]},
+r21:{
+  regle:`<p>Trois formes qui se prononcent de la même façon, trois sens différents.</p>
+  <div class="rulebox"><dl class="pair">
+    <dt>quand</dt><dd>= <mark>lorsque</mark>, ou question sur le moment : <i>Quand il pleut… Quand partez-vous ?</i></dd>
+    <dt>quant</dt><dd>toujours suivi de <i>à, au, aux</i> = <mark>en ce qui concerne</mark> : <i>Quant à moi…</i></dd>
+    <dt>qu'en</dt><dd>= <mark>que + en</mark> : <i>Qu'en pensez-vous ? Il ne parle qu'en anglais.</i></dd>
+  </dl></div>`,
+  expl:`<p>Les tests : <b>lorsque</b> → quand ; <b>en ce qui concerne</b> → quant à ; on peut décomposer en <b>que … en</b> → qu'en.</p>
+  <div class="ex">
+    <p class="ko">Quand à moi, je préfère l'oral.</p>
+    <p class="ok"><b>Quant à</b> moi, je préfère l'oral. <span class="muted">(en ce qui me concerne)</span></p>
+    <p class="ok"><b>Qu'en</b> pensez-vous ? <span class="muted">(que pensez-vous de cela ?)</span></p>
+    <p class="ok"><b>Quand</b> il fait beau, nous travaillons dehors. <span class="muted">(lorsqu'il fait beau)</span></p>
+  </div>
+  <div class="tip"><b>À retenir :</b> « quant » ne s'emploie jamais seul. Si vous ne voyez pas « à, au, aux » juste après, ce n'est pas « quant ».</div>`,
+  quiz:[
+    ["___ à moi, je suis d'accord.", ["Quant","Quand"], 0, "= en ce qui me concerne → quant à."],
+    ["___ pensez-vous ?", ["Qu'en","Quand"], 0, "= que pensez-vous de cela → qu'en."],
+    ["___ il pleut, je reste chez moi.", ["Quand","Quant"], 0, "= lorsqu'il pleut → quand."],
+    ["___ aux résultats, ils seront publiés lundi.", ["Quant","Quand"], 0, "= en ce qui concerne les résultats → quant aux."],
+    ["Il ne travaille ___ équipe.", ["qu'en","quand"], 0, "ne … que + en équipe → qu'en."],
+    ["___ commence le semestre ?", ["Quand","Quant"], 0, "Question sur le moment → quand."],
+    ["___ au budget, il reste à définir.", ["Quant","Quand"], 0, "= en ce qui concerne le budget → quant au."],
+    ["Je ne lis ___ français.", ["qu'en","quand"], 0, "ne … que + en français → qu'en."],
+    ["Je t'appellerai ___ j'aurai fini.", ["quand","quant"], 0, "= lorsque j'aurai fini → quand."],
+    ["Il dit ___ cas de doute, il faut demander.", ["qu'en","quand"], 0, "que + en cas de doute → qu'en."],
+    ["S", "___ à la méthode, elle est discutable.", "quant", "= en ce qui concerne la méthode → quant à."],
+    ["S", "___ dit le rapport ?", "qu'en", "= que dit le rapport à ce sujet → qu'en."],
+    ["S", "___ j'étais étudiant, je travaillais le soir.", "quand", "= lorsque j'étais étudiant → quand."],
+    ["S", "Il ne voyage ___ train.", "qu'en", "ne … que + en train → qu'en."],
+    ["S", "___ aux étudiants, ils sont satisfaits.", "quant", "= en ce qui concerne les étudiants → quant aux."],
+    ["S", "___ aurez-vous terminé ?", "quand", "Question sur le moment → quand."],
+    ["S", "Ce livre est passionnant ; ___ penses-tu ?", "qu'en", "= que penses-tu de ce livre → qu'en."],
+    ["C", "Quand à moi, je préfère l'oral.", "Quant à moi, je préfère l'oral.", "= en ce qui me concerne → quant à."],
+    ["C", "Quand pensez-vous ?", "Qu'en pensez-vous ?", "On demande l'avis sur quelque chose → qu'en."],
+    ["C", "Quant il fait beau, nous travaillons dehors.", "Quand il fait beau, nous travaillons dehors.", "= lorsqu'il fait beau → quand."]
+  ]}
+});
+
+}
+/* --- semaine-08.js --- */
+{
+// Semaine 8 : accord de l'adjectif · pluriel des noms composés · nombres
+addLessons({
+r22:{
+  regle:`<p>L'adjectif s'accorde en <b>genre</b> et en <b>nombre</b> avec le nom ou le pronom qu'il qualifie, où qu'il soit placé.</p>
+  <div class="rulebox"><dl class="pair">
+    <dt>règle</dt><dd><i>une analyse <mark>précise</mark>, des arguments <mark>convaincants</mark></i></dd>
+    <dt>plusieurs noms</dt><dd>pluriel ; si les genres sont mélangés, <mark>masculin</mark> : <i>une analyse et un commentaire <mark>précis</mark></i></dd>
+    <dt>demi</dt><dd>invariable devant le nom : <i>une <mark>demi</mark>-heure</i> ; accord en genre après : <i>deux heures et <mark>demie</mark></i></dd>
+    <dt>adverbe</dt><dd>adjectif employé avec un verbe → invariable : <i>ces livres coûtent <mark>cher</mark>, elles parlent <mark>fort</mark></i></dd>
+  </dl></div>`,
+  expl:`<p>L'erreur la plus fréquente : l'adjectif <b>attribut</b>, placé après <i>être, sembler, paraître</i>, qu'on oublie d'accorder.</p>
+  <div class="ex">
+    <p class="ko">Les résultats sont satisfaisant.</p>
+    <p class="ok">Les résultats sont <b>satisfaisants</b>. <span class="muted">(qu'est-ce qui est satisfaisant ? les résultats)</span></p>
+    <p class="ok">Les étudiantes, <b>épuisées</b> par l'examen, se reposent.</p>
+    <p class="ko">Ces ordinateurs coûtent chers.</p>
+    <p class="ok">Ces ordinateurs coûtent <b>cher</b>. <span class="muted">(cher modifie le verbe)</span></p>
+  </div>
+  <div class="tip"><b>Féminins à surveiller :</b> public → publique ; complet → complète ; nouveau → nouvelle ; actuel → actuelle ; bref → brève.</div>`,
+  quiz:[
+    ["Une étude ___.", ["intéressante","intéressant"], 0, "Accord avec « étude », féminin."],
+    ["Des résultats et des analyses ___.", ["précis","précises"], 0, "Genres mélangés → masculin pluriel."],
+    ["Elles sont ___ de leur choix.", ["satisfaites","satisfait"], 0, "Attribut accordé avec « elles »."],
+    ["Une ___-heure de pause.", ["demi","demie"], 0, "Devant le nom, demi est invariable."],
+    ["Il est deux heures et ___.", ["demie","demi"], 0, "Après le nom, accord en genre avec « heure »."],
+    ["Ces livres coûtent ___.", ["cher","chers"], 0, "« cher » modifie le verbe → invariable."],
+    ["Une grand-mère et un grand-père ___.", ["attentionnés","attentionnées"], 0, "Genres mélangés → masculin pluriel."],
+    ["Les étudiantes, ___ par l'examen, se reposent.", ["épuisées","épuisés"], 0, "Accord avec « les étudiantes »."],
+    ["Elles parlent ___.", ["fort","fortes"], 0, "« fort » modifie le verbe → invariable."],
+    ["Des questions ___.", ["actuelles","actuels"], 0, "Accord avec « questions », féminin pluriel."],
+    ["S", "Une réponse ___. (clair)", "claire", "Accord avec « réponse », féminin."],
+    ["S", "Des arguments ___. (convaincant)", "convaincants", "Accord avec « arguments », masculin pluriel."],
+    ["S", "Les conclusions sont ___. (provisoire)", "provisoires", "Attribut accordé avec « conclusions »."],
+    ["S", "Une politique ___. (public)", "publique", "Féminin de public : publique."],
+    ["S", "Des idées ___. (original)", "originales", "Accord avec « idées », féminin pluriel."],
+    ["S", "Des efforts ___. (nouveau)", "nouveaux", "Pluriel de nouveau : nouveaux."],
+    ["S", "Une démarche ___. (complet)", "complète", "Féminin de complet : complète."],
+    ["C", "Les résultats sont satisfaisant.", "Les résultats sont satisfaisants.", "Attribut accordé avec « les résultats »."],
+    ["C", "Une analyse et un commentaire précises.", "Une analyse et un commentaire précis.", "Genres mélangés → masculin pluriel."],
+    ["C", "Ces ordinateurs coûtent chers.", "Ces ordinateurs coûtent cher.", "« cher » modifie le verbe → invariable."]
+  ]},
+r23:{
+  regle:`<p>Dans un nom composé, seuls les <b>noms</b> et les <b>adjectifs</b> peuvent prendre la marque du pluriel. Les verbes, adverbes et prépositions restent invariables.</p>
+  <div class="rulebox"><dl class="pair">
+    <dt>nom + nom</dt><dd>les deux s'accordent : <i>des choux-<mark>fleurs</mark></i></dd>
+    <dt>adj + nom</dt><dd>les deux s'accordent : <i>des coffres-<mark>forts</mark>, des sous-<mark>sols</mark></i></dd>
+    <dt>verbe + nom</dt><dd>seul le nom : <i>des tire-<mark>bouchons</mark>, des ouvre-<mark>boîtes</mark></i></dd>
+    <dt>nom + de + nom</dt><dd>seul le premier : <i>des <mark>chefs</mark>-d'œuvre, des <mark>arcs</mark>-en-ciel</i></dd>
+    <dt>adverbe + nom</dt><dd>seul le nom : <i>des arrière-<mark>pensées</mark>, des haut-<mark>parleurs</mark></i></dd>
+  </dl></div>`,
+  expl:`<p>Décomposez le mot et demandez-vous ce que chaque partie veut dire : <i>un haut-parleur</i> est un appareil qui parle <b>haut</b> (adverbe) → <i>des haut-parleurs</i>.</p>
+  <div class="ex">
+    <p class="ok">des <b>chefs</b>-d'œuvre <span class="muted">(des chefs de l'œuvre)</span></p>
+    <p class="ko">des chef-d'œuvres</p>
+    <p class="ok">des tire-<b>bouchons</b> <span class="muted">(on tire des bouchons : « tire » est un verbe)</span></p>
+    <p class="ok">des <b>comptes rendus</b> <span class="muted">(sans trait d'union)</span></p>
+  </div>
+  <div class="tip"><b>Rectifications de 1990 :</b> elles admettent le pluriel régulier pour certains mots (des après-midis, des porte-paroles). Les deux formes sont acceptées aux examens.</div>`,
+  quiz:[
+    ["Le pluriel correct est :", ["des choux-fleurs","des chou-fleurs"], 0, "Nom + nom : les deux s'accordent."],
+    ["Le pluriel correct est :", ["des chefs-d'œuvre","des chef-d'œuvres"], 0, "Nom + de + nom : seul le premier s'accorde."],
+    ["Le pluriel correct est :", ["des arcs-en-ciel","des arc-en-ciels"], 0, "Nom + en + nom : seul le premier s'accorde."],
+    ["Le pluriel correct est :", ["des coffres-forts","des coffre-forts"], 0, "Nom + adjectif : les deux s'accordent."],
+    ["Le pluriel correct est :", ["des arrière-pensées","des arrières-pensées"], 0, "« arrière » est un adverbe : invariable."],
+    ["Le pluriel correct est :", ["des tire-bouchons","des tires-bouchons"], 0, "« tire » est un verbe : invariable."],
+    ["Le pluriel correct est :", ["des wagons-restaurants","des wagon-restaurant"], 0, "Nom + nom : les deux s'accordent."],
+    ["Le pluriel correct est :", ["des porte-parole","des portes-paroles"], 0, "« porte » est un verbe : il ne prend jamais de s."],
+    ["Le pluriel correct est :", ["des sous-titres","des sous-titre"], 0, "« sous » est invariable, « titre » s'accorde."],
+    ["Le pluriel correct est :", ["des ouvre-boîtes","des ouvres-boîtes"], 0, "« ouvre » est un verbe : invariable."],
+    ["S", "un timbre-poste → des ___", "timbres-poste", "On colle des timbres pour la poste : seul « timbre » s'accorde."],
+    ["S", "un oiseau-mouche → des ___", "oiseaux-mouches", "Nom + nom : les deux s'accordent."],
+    ["S", "un garde-fou → des ___", "garde-fous", "« garde » est ici un verbe : seul « fou » s'accorde."],
+    ["S", "un haut-parleur → des ___", "haut-parleurs", "« haut » est un adverbe : seul « parleur » s'accorde."],
+    ["S", "un rendez-vous → des ___", "rendez-vous", "Verbe + pronom : invariable."],
+    ["S", "un sous-sol → des ___", "sous-sols", "« sous » est invariable, « sol » s'accorde."],
+    ["S", "un pot-de-vin → des ___", "pots-de-vin", "Nom + de + nom : seul le premier s'accorde."],
+    ["C", "Il a rédigé plusieurs compte-rendus.", ["Il a rédigé plusieurs comptes rendus.","Il a rédigé plusieurs comptes-rendus."], "« compte rendu » : les deux mots s'accordent."],
+    ["C", "Le musée expose des chef-d'œuvres.", ["Le musée expose des chefs-d'œuvre.","Le musée expose des chefs-d'oeuvre."], "Nom + de + nom : seul le premier s'accorde."],
+    ["C", "Ils ont installé des hauts-parleurs.", "Ils ont installé des haut-parleurs.", "« haut » est un adverbe : invariable."]
+  ]},
+r24:{
+  regle:`<p>Les nombres s'écrivent en lettres dans les textes rédigés. Trois mots posent problème : <i>vingt, cent</i> et <i>mille</i>.</p>
+  <div class="rulebox"><dl class="pair">
+    <dt>vingt, cent</dt><dd>prennent un <b>s</b> quand ils sont multipliés <b>et</b> terminent le nombre : <i>quatre-<mark>vingts</mark>, deux <mark>cents</mark></i> ; sinon pas de s : <i>quatre-vingt-trois, deux cent dix</i></dd>
+    <dt>mille</dt><dd>toujours invariable : <i>trois <mark>mille</mark></i></dd>
+    <dt>million</dt><dd><i>million, milliard, millier</i> sont des noms : <i>deux <mark>millions</mark></i></dd>
+    <dt>et</dt><dd><i>vingt et un, trente et un… soixante et onze</i>, mais <i>quatre-vingt-un</i></dd>
+  </dl></div>`,
+  expl:`<p>Traits d'union : l'usage traditionnel les met seulement entre les dizaines et les unités (<i>vingt-deux, deux cent dix</i>). Depuis 1990, on peut les mettre partout (<i>deux-cent-dix, vingt-et-un</i>). Les deux sont acceptés.</p>
+  <div class="ex">
+    <p class="ko">Il y avait quatre-vingt personnes.</p>
+    <p class="ok">Il y avait <b>quatre-vingts</b> personnes.</p>
+    <p class="ok"><b>Deux cent cinquante</b> étudiants. <span class="muted">(cent n'est pas à la fin)</span></p>
+    <p class="ok">Page <b>deux cent</b>. <span class="muted">(= deux-centième : invariable)</span></p>
+  </div>
+  <div class="tip"><b>Astuce :</b> dans les copies, les chiffres sont admis pour les dates, les pourcentages et les grands nombres (12 %, 2026, 3 millions).</div>`,
+  quiz:[
+    ["80 s'écrit :", ["quatre-vingts","quatre-vingt"], 0, "« vingt » multiplié et en fin de nombre → s."],
+    ["85 s'écrit :", ["quatre-vingt-cinq","quatre-vingts-cinq"], 0, "« vingt » n'est pas à la fin → pas de s."],
+    ["200 s'écrit :", ["deux cents","deux cent"], 0, "« cent » multiplié et en fin de nombre → s."],
+    ["250 s'écrit :", ["deux cent cinquante","deux cents cinquante"], 0, "« cent » n'est pas à la fin → pas de s."],
+    ["3 000 s'écrit :", ["trois mille","trois milles"], 0, "« mille » est toujours invariable."],
+    ["2 000 000 s'écrit :", ["deux millions","deux million"], 0, "« million » est un nom : il prend un s."],
+    ["21 s'écrit :", ["vingt et un","vingt-un"], 0, "On écrit « et » pour 21, 31, 41, 51, 61 et 71."],
+    ["« Ouvrez à la page 200 » se lit : page deux ___.", ["cent","cents"], 0, "Employé comme ordinal (deux-centième) → invariable."],
+    ["300 étudiants s'écrit :", ["trois cents étudiants","trois cent étudiants"], 0, "« cent » multiplié et en fin de nombre → s."],
+    ["4 000 000 d'habitants s'écrit :", ["quatre millions d'habitants","quatre million d'habitants"], 0, "« million » est un nom : il prend un s."],
+    ["S", "80 → ___", "quatre-vingts", "« vingt » multiplié et en fin de nombre → s."],
+    ["S", "500 → ___", ["cinq cents","cinq-cents"], "« cent » multiplié et en fin de nombre → s."],
+    ["S", "2 000 → ___", ["deux mille","deux-mille"], "« mille » est invariable."],
+    ["S", "71 → ___", ["soixante et onze","soixante-et-onze"], "On écrit « et » pour 71."],
+    ["S", "180 → ___", ["cent quatre-vingts","cent-quatre-vingts"], "« vingt » multiplié et en fin de nombre → s."],
+    ["S", "320 → ___", ["trois cent vingt","trois-cent-vingt"], "« cent » n'est pas à la fin → pas de s."],
+    ["S", "3 000 000 → ___", "trois millions", "« million » est un nom : il prend un s."],
+    ["C", "Il y avait quatre-vingt personnes dans l'amphithéâtre.", "Il y avait quatre-vingts personnes dans l'amphithéâtre.", "« vingt » multiplié et en fin de nombre → s."],
+    ["C", "Le livre coûte deux cent euros.", ["Le livre coûte deux cents euros.","Le livre coûte deux-cents euros."], "« cent » multiplié et en fin de nombre → s."],
+    ["C", "Cette ville compte trois milles habitants.", ["Cette ville compte trois mille habitants.","Cette ville compte trois-mille habitants."], "« mille » est invariable."]
+  ]}
+});
+
+}
+/* --- semaine-09.js --- */
+{
+// Semaine 9 : connecteurs logiques · phrase complexe · interrogation
+const P = {strict:true};
+addLessons({
+r25:{
+  regle:`<p>Un connecteur indique au lecteur le <b>lien logique</b> entre deux idées. Un mauvais connecteur rend l'argument incohérent.</p>
+  <div class="rulebox"><dl class="pair">
+    <dt>addition</dt><dd><i>de plus, en outre, par ailleurs</i></dd>
+    <dt>opposition</dt><dd><i>mais, cependant, toutefois, néanmoins, en revanche ; certes… mais</i></dd>
+    <dt>cause</dt><dd><i>car, parce que, puisque, en effet</i> → on justifie</dd>
+    <dt>conséquence</dt><dd><i>donc, ainsi, par conséquent, c'est pourquoi</i> → on tire une conclusion</dd>
+    <dt>illustration</dt><dd><i>par exemple, notamment, comme</i></dd>
+    <dt>conclusion</dt><dd><i>en conclusion, en somme, en définitive</i></dd>
+  </dl></div>`,
+  expl:`<p>La confusion la plus fréquente : <b>cause</b> et <b>conséquence</b>. « En effet » <b>justifie</b> ce qui précède ; « donc » en <b>tire la conséquence</b>.</p>
+  <div class="ex">
+    <p class="ok">Je suis favorable au télétravail. <b>En effet</b>, il réduit les trajets. <span class="muted">(justification)</span></p>
+    <p class="ok">Il a beaucoup travaillé ; <b>par conséquent</b>, il a réussi. <span class="muted">(conséquence)</span></p>
+    <p class="ko">Il a échoué. En effet, il doit repasser l'examen.</p>
+    <p class="ko">Par contre, cette solution présente des limites. <span class="muted">(familier)</span></p>
+    <p class="ok"><b>En revanche</b>, cette solution présente des limites.</p>
+  </div>
+  <div class="tip"><b>Pour vos rédactions :</b> un connecteur par phrase suffit. « Certes… mais » est idéal pour nuancer un avis.</div>`,
+  quiz:[
+    ["Il a beaucoup travaillé ; ___, il a réussi.", ["par conséquent","en effet"], 0, "La réussite est la conséquence du travail."],
+    ["Je suis favorable au télétravail. ___, il réduit les trajets.", ["En effet","Cependant"], 0, "On justifie l'avis → cause."],
+    ["Ce projet est utile ; ___, il coûte cher.", ["toutefois","ainsi"], 0, "On oppose deux idées → opposition."],
+    ["Les réseaux sociaux informent. ___, ils diffusent aussi de fausses nouvelles.", ["En revanche","Par exemple"], 0, "On oppose deux idées."],
+    ["Plusieurs pays, ___ la Finlande, ont réformé l'école.", ["notamment","donc"], 0, "On donne un exemple."],
+    ["___, ce choix est discutable, mais il reste cohérent.", ["Certes","Ainsi"], 0, "« Certes… mais » : on concède puis on nuance."],
+    ["Il pleut, ___ le match est annulé.", ["donc","car"], 0, "L'annulation est la conséquence de la pluie."],
+    ["Le match est annulé ___ il pleut.", ["car","donc"], 0, "La pluie est la cause de l'annulation."],
+    ["Quel connecteur convient à l'écrit universitaire ?", ["en revanche","par contre"], 0, "« par contre » est jugé familier à l'écrit."],
+    ["Le coût est élevé ; ___, les délais sont longs.", ["de plus","néanmoins"], 0, "On ajoute un second inconvénient → addition."],
+    ["S", "L'uniforme me semble utile ___ il efface les différences sociales. (cause)", ["car","parce qu'","puisqu'"], "On justifie l'avis → cause."],
+    ["S", "Le télétravail a des avantages. ___, il peut isoler les salariés. (opposition)", ["cependant","toutefois","néanmoins","pourtant","en revanche"], "On oppose deux idées."],
+    ["S", "Il n'a pas révisé ; ___, il a échoué. (conséquence)", ["donc","par conséquent","ainsi","de ce fait","en conséquence"], "On tire une conséquence."],
+    ["S", "Certains sports, ___ le rugby, demandent de l'endurance. (illustration)", ["notamment","comme","par exemple","tel que"], "On donne un exemple."],
+    ["S", "Ce dispositif est efficace. ___, il est peu coûteux. (addition)", ["de plus","en outre","par ailleurs"], "On ajoute un argument."],
+    ["S", "___, ces mesures semblent nécessaires. (conclusion)", ["en conclusion","pour conclure","en somme","en définitive","en résumé","finalement"], "On conclut le raisonnement."],
+    ["S", "Les étudiants sont inquiets ___ les examens approchent. (cause)", ["car","parce que","puisque","étant donné que"], "On explique la cause de l'inquiétude."],
+    ["C", "Il pleut, car nous restons à la maison.", ["Il pleut, donc nous restons à la maison.","Il pleut ; par conséquent, nous restons à la maison.","Il pleut, c'est pourquoi nous restons à la maison.","Il pleut, alors nous restons à la maison."], "Rester à la maison est la conséquence de la pluie."],
+    ["C", "Par contre, cette solution présente des limites.", ["En revanche, cette solution présente des limites.","Cependant, cette solution présente des limites.","Toutefois, cette solution présente des limites.","Néanmoins, cette solution présente des limites."], "« par contre » est familier : préférez « en revanche »."],
+    ["C", "Il a échoué. En effet, il doit repasser l'examen.", ["Il a échoué. Par conséquent, il doit repasser l'examen.","Il a échoué. Donc, il doit repasser l'examen.","Il a échoué. C'est pourquoi il doit repasser l'examen.","Il a échoué, donc il doit repasser l'examen.","Il a échoué. Il doit donc repasser l'examen."], "Repasser l'examen est une conséquence, pas une cause."]
+  ]},
+r26:{
+  regle:`<p>Une <b>proposition</b> s'organise autour d'un verbe conjugué. Une phrase complexe en contient plusieurs, reliées de trois façons.</p>
+  <div class="rulebox"><dl class="pair">
+    <dt>juxtaposées</dt><dd>reliées par une ponctuation : <i>Il est malade<mark>,</mark> il reste chez lui.</i></dd>
+    <dt>coordonnées</dt><dd>reliées par <i>mais, ou, et, donc, or, ni, car</i> : <i>Il est malade, <mark>donc</mark> il reste chez lui.</i></dd>
+    <dt>subordonnées</dt><dd>dépendent d'une principale : relative (<i>qui, que, dont, où</i>), conjonctive (<i>que, parce que, bien que, quand…</i>)</dd>
+    <dt>attention</dt><dd>une subordonnée <b>ne peut pas être seule</b> : « Parce qu'il est malade. » n'est pas une phrase</dd>
+  </dl></div>`,
+  expl:`<p>Deux défauts fréquents à l'écrit : la <b>phrase incomplète</b> (une subordonnée isolée par un point) et la <b>phrase trop longue</b> où le lecteur se perd.</p>
+  <div class="ex">
+    <p class="ko">Beaucoup d'étudiants travaillent. Parce que les frais sont élevés.</p>
+    <p class="ok">Beaucoup d'étudiants travaillent <b>parce que</b> les frais sont élevés.</p>
+    <p class="ko">Le stage, que j'ai fait dans une entreprise que mon oncle dirige et qui fabrique des pièces que l'on exporte, m'a plu.</p>
+    <p class="ok">Le stage que j'ai fait l'an dernier m'a plu. L'entreprise, dirigée par mon oncle, exporte ses pièces.</p>
+  </div>
+  <div class="tip"><b>Règle d'or :</b> une idée par phrase, deux ou trois propositions au maximum. Comptez les verbes conjugués.</div>`,
+  quiz:[
+    ["Combien de propositions dans « Je pense que tu as raison » ?", ["2","1","3"], 0, "Deux verbes conjugués : pense, as."],
+    ["« Bien qu'il soit tard » est :", ["une subordonnée seule","une phrase complète"], 0, "Il manque la proposition principale."],
+    ["Quelle phrase est complète ?", ["Beaucoup renoncent aux études parce que les frais sont trop élevés.","Parce que les frais sont trop élevés."], 0, "La subordonnée doit dépendre d'une principale."],
+    ["« L'étudiant qui parle est mon voisin. » La subordonnée est :", ["relative","conjonctive"], 0, "Introduite par le pronom relatif « qui »."],
+    ["« Je crois qu'il viendra. » La subordonnée est :", ["conjonctive","relative"], 0, "Introduite par la conjonction « que », complément de « crois »."],
+    ["« Il est malade, il reste chez lui. » Les propositions sont :", ["juxtaposées","coordonnées","subordonnées"], 0, "Reliées par une simple virgule."],
+    ["« Il est malade, donc il reste chez lui. » Les propositions sont :", ["coordonnées","juxtaposées","subordonnées"], 0, "Reliées par « donc », conjonction de coordination."],
+    ["« Il reste chez lui parce qu'il est malade. » Les propositions sont :", ["subordonnées","juxtaposées","coordonnées"], 0, "« parce que » introduit une subordonnée."],
+    ["Quelle version est la mieux construite ?", ["Le stage que j'ai fait l'an dernier m'a plu. L'entreprise, dirigée par mon oncle, exporte ses pièces.","Le stage, que j'ai fait l'an dernier dans une entreprise que mon oncle dirige et qui exporte des pièces que l'on fabrique, m'a plu."], 0, "Deux phrases courtes valent mieux qu'une phrase où le lecteur se perd."],
+    ["Combien de verbes conjugués dans « Quand il arrivera, nous commencerons la réunion qui doit durer une heure » ?", ["3","2","4"], 0, "arrivera, commencerons, doit (durer est à l'infinitif)."],
+    ["S", "Je pense ___ cette réforme est nécessaire.", "que", "Conjonction qui introduit la subordonnée complément de « pense »."],
+    ["S", "Il a réussi ___ il a beaucoup travaillé. (cause)", ["parce qu'","car","puisqu'"], "On introduit la cause."],
+    ["S", "Le professeur ___ enseigne la sociologie est absent.", "qui", "Pronom relatif sujet de « enseigne »."],
+    ["S", "Le livre ___ tu m'as prêté est passionnant.", "que", "Pronom relatif COD de « as prêté »."],
+    ["S", "Nous partirons ___ le cours sera fini. (temps)", ["quand","lorsque","dès que","une fois que","aussitôt que"], "On introduit une subordonnée de temps."],
+    ["S", "___ il soit fatigué, il continue. (concession)", ["bien qu'","quoiqu'"], "Bien que / quoique + subjonctif."],
+    ["S", "Je me demande ___ viendra demain. (personne)", "qui", "Interrogative indirecte sur une personne."],
+    ["C", "Parce que les frais sont élevés. Beaucoup d'étudiants travaillent.", ["Parce que les frais sont élevés, beaucoup d'étudiants travaillent.","Beaucoup d'étudiants travaillent parce que les frais sont élevés."], "La subordonnée ne peut pas rester seule : rattachez-la à la principale.", P],
+    ["C", "Bien qu'il soit tard. Nous continuons.", ["Bien qu'il soit tard, nous continuons.","Nous continuons bien qu'il soit tard."], "La subordonnée ne peut pas rester seule.", P],
+    ["C", "L'étudiant qui a gagné le concours. Il est en master.", ["L'étudiant qui a gagné le concours est en master."], "La relative complète le sujet : la phrase doit avoir son verbe principal.", P]
+  ]},
+r27:{
+  regle:`<p>L'interrogation <b>directe</b> pose la question et finit par un point d'interrogation. L'interrogation <b>indirecte</b> rapporte la question, sans point d'interrogation.</p>
+  <div class="rulebox"><dl class="pair">
+    <dt>directe</dt><dd>registre soutenu : <b>inversion</b> du sujet : <i>Quand <mark>partez-vous</mark> ? Le ministre <mark>a-t-il</mark> répondu ?</i></dd>
+    <dt>-t-</dt><dd>entre deux voyelles : <i>a-t-il, viendra-t-elle, parle-t-on</i></dd>
+    <dt>indirecte</dt><dd>après <i>se demander, savoir, dire</i> : pas d'inversion, pas de <i>est-ce que</i>, pas de « ? » : <i>Je me demande <mark>s'il</mark> viendra.</i></dd>
+    <dt>ce qui / ce que</dt><dd>remplacent <i>qu'est-ce qui / qu'est-ce que</i> : <i>Dites-moi <mark>ce que</mark> vous pensez.</i></dd>
+  </dl></div>`,
+  expl:`<p>À l'écrit, évitez l'interrogation par l'intonation (<i>Tu viens quand ?</i>), qui est familière. Préférez l'inversion ou, au minimum, <i>est-ce que</i>.</p>
+  <div class="ex">
+    <p class="ko">Pourquoi tu as choisi ce master ?</p>
+    <p class="ok">Pourquoi <b>as-tu</b> choisi ce master ?</p>
+    <p class="ko">Je me demande est-ce qu'il a raison.</p>
+    <p class="ok">Je me demande <b>s'il</b> a raison.</p>
+    <p class="ok">Il veut savoir <b>ce que</b> tu fais.</p>
+  </div>
+  <div class="tip"><b>Avec un sujet nom :</b> on garde le nom et on ajoute le pronom : <i>Pourquoi le gouvernement a-t-il choisi cette réforme ?</i></div>`,
+  quiz:[
+    ["Quelle question est en registre soutenu ?", ["Quand viens-tu ?","Tu viens quand ?"], 0, "Inversion du sujet → registre soutenu."],
+    ["Quelle phrase est correcte ?", ["Je me demande s'il viendra.","Je me demande est-ce qu'il viendra."], 0, "Pas de « est-ce que » dans l'interrogation indirecte."],
+    ["Quelle phrase est correcte ?", ["Il veut savoir ce que tu penses.","Il veut savoir qu'est-ce que tu penses."], 0, "Dans l'indirecte, « qu'est-ce que » devient « ce que »."],
+    ["Quelle question est correcte ?", ["A-t-il terminé ?","A-il terminé ?"], 0, "« -t- » entre deux voyelles."],
+    ["Quelle phrase est correcte ?", ["Je ne sais pas où il habite.","Je ne sais pas où habite-t-il ?"], 0, "Pas d'inversion ni de « ? » dans l'indirecte."],
+    ["Quelle question est correcte ?", ["Pourquoi le gouvernement a-t-il choisi cette réforme ?","Pourquoi le gouvernement a choisi-t-il cette réforme ?"], 0, "Le pronom se place après l'auxiliaire."],
+    ["Quelle phrase est correcte ?", ["Dites-moi ce qui vous intéresse.","Dites-moi qu'est-ce qui vous intéresse."], 0, "« qu'est-ce qui » devient « ce qui »."],
+    ["Quelle phrase est correcte ?", ["Je me demande pourquoi il est parti.","Je me demande pourquoi est-il parti ?"], 0, "Indirecte : ordre normal, pas de « ? »."],
+    ["Quelle question est correcte ?", ["Viendra-t-elle demain ?","Viendra-elle demain ?"], 0, "« -t- » entre deux voyelles."],
+    ["Quelle phrase est correcte ?", ["Il m'a demandé si j'étais prêt.","Il m'a demandé si j'étais prêt ?"], 0, "L'interrogation indirecte finit par un point."],
+    ["S", "___ pensez-vous de cette mesure ?", "que", "Interrogation directe sur une chose : que pensez-vous ?"],
+    ["S", "Je me demande ___ le cours est maintenu.", "si", "Interrogation indirecte totale (réponse oui ou non) → si."],
+    ["S", "Dites-moi ___ vous intéresse.", "ce qui", "« qu'est-ce qui » devient « ce qui » dans l'indirecte."],
+    ["S", "Je voudrais savoir ___ vous comptez faire.", "ce que", "« qu'est-ce que » devient « ce que » dans l'indirecte."],
+    ["S", "Parle-___-il anglais ?", "t", "« -t- » entre deux voyelles."],
+    ["S", "___-vous déjà lu ce livre ? (avoir)", "avez", "Inversion : avez-vous lu ?"],
+    ["S", "Il veut savoir ___ commence le cours. (moment)", ["quand","à quelle heure"], "Interrogation indirecte sur le moment."],
+    ["C", "Je me demande est-ce qu'il a raison.", "Je me demande s'il a raison.", "Pas de « est-ce que » dans l'interrogation indirecte."],
+    ["C", "Il veut savoir qu'est-ce que tu fais.", "Il veut savoir ce que tu fais.", "« qu'est-ce que » devient « ce que »."],
+    ["C", "Pourquoi tu as choisi ce master ?", ["Pourquoi as-tu choisi ce master ?","Pourquoi est-ce que tu as choisi ce master ?"], "À l'écrit, utilisez l'inversion du sujet."]
+  ]}
+});
+
+}
+/* --- semaine-10.js --- */
+{
+// Semaine 10 : discours rapporté · voix passive · nominalisation
+addLessons({
+r28:{
+  regle:`<p>On peut rapporter des paroles <b>telles quelles</b> (discours direct) ou les <b>intégrer à sa phrase</b> (discours indirect).</p>
+  <div class="rulebox"><dl class="pair">
+    <dt>direct</dt><dd>deux-points et guillemets : <i>Il a dit : « Je suis prêt. »</i></dd>
+    <dt>indirect</dt><dd>subordonnée après le verbe introducteur : <i>Il a dit <mark>qu'il était</mark> prêt.</i></dd>
+    <dt>changements</dt><dd>pronoms (je → il), temps (concordance si le verbe est au passé), repères : <mark>demain → le lendemain, hier → la veille, ici → là</mark></dd>
+    <dt>question</dt><dd><i>« Es-tu prêt ? »</i> → il m'a demandé <mark>si</mark> j'étais prêt</dd>
+    <dt>ordre</dt><dd><i>« Relisez vos copies. »</i> → il nous a dit <mark>de relire</mark> nos copies</dd>
+  </dl></div>`,
+  expl:`<p>À l'université, on rapporte constamment la pensée des auteurs. Variez les verbes introducteurs : chacun a un sens précis.</p>
+  <div class="ex">
+    <p class="ok">L'auteur <b>affirme</b> que… <span class="muted">(il est sûr)</span> · <b>souligne</b> que… <span class="muted">(il insiste)</span></p>
+    <p class="ok">Il <b>reconnaît</b> que… <span class="muted">(il concède)</span> · <b>conteste</b> que… <span class="muted">(il s'oppose)</span></p>
+    <p class="ko">Elle m'a demandé est-ce que j'avais fini.</p>
+    <p class="ok">Elle m'a demandé <b>si</b> j'avais fini.</p>
+  </div>
+  <div class="tip"><b>Évitez</b> de répéter « dire » : préférez <i>expliquer, préciser, rappeler, estimer, observer, suggérer</i>.</div>`,
+  quiz:[
+    ["Il dit : « Je suis fatigué. » → au discours indirect :", ["Il dit qu'il est fatigué.","Il dit que je suis fatigué."], 0, "Le pronom change : je → il."],
+    ["Elle a dit : « Je viendrai demain. » →", ["Elle a dit qu'elle viendrait le lendemain.","Elle a dit qu'elle viendra demain."], 0, "Passé : futur → conditionnel ; demain → le lendemain."],
+    ["Il m'a demandé : « Es-tu prêt ? » →", ["Il m'a demandé si j'étais prêt.","Il m'a demandé est-ce que j'étais prêt."], 0, "Question totale → si, sans « est-ce que »."],
+    ["Le professeur nous a dit : « Relisez vos copies. » →", ["Le professeur nous a dit de relire nos copies.","Le professeur nous a dit que relisez vos copies."], 0, "L'impératif devient « de » + infinitif."],
+    ["Elle a dit : « J'ai réussi hier. » →", ["Elle a dit qu'elle avait réussi la veille.","Elle a dit qu'elle a réussi hier."], 0, "Passé composé → plus-que-parfait ; hier → la veille."],
+    ["Quel verbe introducteur exprime une concession ?", ["reconnaître","ordonner","répondre"], 0, "« reconnaître que » : on admet un point."],
+    ["Il demande : « Que fais-tu ? » →", ["Il demande ce que je fais.","Il demande qu'est-ce que je fais."], 0, "« que » interrogatif devient « ce que »."],
+    ["Ils ont affirmé : « Nous sommes ici depuis ce matin. » →", ["Ils ont affirmé qu'ils étaient là depuis le matin.","Ils ont affirmé qu'ils sont ici depuis ce matin."], 0, "Présent → imparfait ; ici → là ; ce matin → le matin."],
+    ["Quel verbe introduit une question ?", ["demander","affirmer","souligner"], 0, "On demande si… ou ce que…"],
+    ["Le ministre a déclaré : « La réforme est nécessaire. » →", ["Le ministre a déclaré que la réforme était nécessaire.","Le ministre a déclaré que la réforme sera nécessaire."], 0, "Passé : présent → imparfait."],
+    ["S", "Il dit : « Je suis prêt. » → Il dit qu'___ est prêt.", "il", "Le pronom change : je → il."],
+    ["S", "Elle a dit : « Je pars. » → Elle a dit qu'elle ___.", "partait", "Passé : présent → imparfait."],
+    ["S", "Il m'a demandé : « Viens-tu ? » → Il m'a demandé ___ je venais.", "si", "Question totale → si."],
+    ["S", "Elle nous a dit : « Taisez-vous. » → Elle nous a dit ___ nous taire.", "de", "L'impératif devient « de » + infinitif."],
+    ["S", "Il a dit : « Je viendrai demain. » → Il a dit qu'il viendrait le ___.", "lendemain", "demain → le lendemain."],
+    ["S", "Elle a dit : « Je l'ai vu hier. » → Elle a dit qu'elle l'avait vu la ___.", "veille", "hier → la veille."],
+    ["S", "Il demande : « Qu'est-ce qui se passe ? » → Il demande ___ se passe.", "ce qui", "« qu'est-ce qui » devient « ce qui »."],
+    ["C", "Elle m'a demandé est-ce que j'avais fini.", "Elle m'a demandé si j'avais fini.", "Question totale au discours indirect → si."],
+    ["C", "Le directeur nous a dit que respectez les délais.", "Le directeur nous a dit de respecter les délais.", "L'impératif devient « de » + infinitif."],
+    ["C", "Il a expliqué qu'il est arrivé la veille.", "Il a expliqué qu'il était arrivé la veille.", "Passé : passé composé → plus-que-parfait."]
+  ]},
+r29:{
+  regle:`<p>À la voix passive, le <b>COD devient sujet</b> et l'action est présentée du point de vue de celui qui la subit.</p>
+  <div class="rulebox"><dl class="pair">
+    <dt>forme</dt><dd><mark>être</mark> + participe passé, accordé avec le sujet : <i>la loi <mark>a été votée</mark></i></dd>
+    <dt>agent</dt><dd>introduit par <mark>par</mark> (ou <mark>de</mark> avec les verbes de sentiment) : <i>respectée <mark>de</mark> tous</i></dd>
+    <dt>temps</dt><dd>c'est <i>être</i> qui porte le temps : <i>est publié</i> (présent), <i>a été publié</i> (passé composé), <i>sera publié</i> (futur)</dd>
+    <dt>limite</dt><dd>seuls les verbes qui ont un COD : <i>dormir</i> ou <i>arriver</i> n'ont pas de passif</dd>
+  </dl></div>`,
+  expl:`<p>Le passif est utile pour mettre en valeur l'objet ou quand l'auteur de l'action est inconnu. Trop de passifs alourdissent un texte.</p>
+  <div class="ex">
+    <p class="ok">Le ministre <b>a annoncé</b> la réforme. → La réforme <b>a été annoncée</b> par le ministre.</p>
+    <p class="ko">La loi a été voté par l'Assemblée.</p>
+    <p class="ok">La loi a été <b>votée</b> par l'Assemblée. <span class="muted">(accord avec « la loi »)</span></p>
+    <p class="ko">Les mesures sont été prises.</p>
+  </div>
+  <div class="tip"><b>Au passé composé passif,</b> l'auxiliaire est toujours <i>avoir été</i> : a été, ont été.</div>`,
+  quiz:[
+    ["« Le jury évalue les mémoires. » au passif :", ["Les mémoires sont évalués par le jury.","Les mémoires évaluent le jury."], 0, "Le COD « les mémoires » devient sujet."],
+    ["« Le ministre a annoncé la réforme. » au passif :", ["La réforme a été annoncée par le ministre.","La réforme est annoncée par le ministre."], 0, "Passé composé actif → passé composé passif : a été + participe."],
+    ["« On publiera les résultats lundi. » au passif :", ["Les résultats seront publiés lundi.","Les résultats sont publiés lundi."], 0, "Futur actif → futur passif : seront."],
+    ["La loi a été ___ par le Parlement.", ["votée","voté"], 0, "Accord avec le sujet « la loi »."],
+    ["Les candidats sont ___ par un jury.", ["interrogés","interrogé"], 0, "Accord avec le sujet « les candidats »."],
+    ["Il est aimé ___ ses étudiants.", ["de","à"], 0, "Verbe de sentiment : complément d'agent avec « de »."],
+    ["Quel verbe ne peut pas être mis au passif ?", ["dormir","écrire","construire"], 0, "« dormir » n'a pas de COD."],
+    ["« Les étudiants rédigeaient les synthèses. » au passif :", ["Les synthèses étaient rédigées par les étudiants.","Les synthèses ont été rédigées par les étudiants."], 0, "Imparfait actif → imparfait passif : étaient."],
+    ["Dans « Le rapport a été rédigé par l'équipe », le sujet est :", ["le rapport","l'équipe"], 0, "Au passif, le sujet subit l'action."],
+    ["La réunion ___ reportée à demain.", ["a été","a"], 0, "Passé composé passif : a été + participe."],
+    ["S", "Les copies ___ corrigées par le professeur. (être, présent)", "sont", "Présent passif : sont + participe."],
+    ["S", "Ce roman a été ___ en 1857. (publier)", "publié", "Accord avec « ce roman », masculin singulier."],
+    ["S", "Les décisions seront ___ demain. (prendre)", "prises", "Accord avec « les décisions », féminin pluriel."],
+    ["S", "La salle est ___ par les étudiants. (occuper)", "occupée", "Accord avec « la salle »."],
+    ["S", "Les résultats ont été ___ hier. (afficher)", "affichés", "Accord avec « les résultats »."],
+    ["S", "Cette chercheuse est respectée ___ tous.", ["de","par"], "Verbe de sentiment : « de » est plus soutenu, « par » est admis."],
+    ["S", "L'enquête a été menée ___ une équipe de sociologues.", "par", "Le complément d'agent est introduit par « par »."],
+    ["C", "La loi a été voté par l'Assemblée.", "La loi a été votée par l'Assemblée.", "Accord avec le sujet « la loi »."],
+    ["C", "Les étudiants ont été informé de la date.", "Les étudiants ont été informés de la date.", "Accord avec le sujet « les étudiants »."],
+    ["C", "Les mesures sont été prises hier.", "Les mesures ont été prises hier.", "Passé composé passif : ont été."]
+  ]},
+r30:{
+  regle:`<p><b>Nominaliser</b>, c'est transformer un verbe ou un adjectif en nom. La phrase devient plus courte et plus abstraite, utile en titre, en synthèse ou en introduction.</p>
+  <div class="rulebox"><dl class="pair">
+    <dt>-tion</dt><dd>augmenter → l'<mark>augmentation</mark> ; former → la <mark>formation</mark></dd>
+    <dt>-ment</dt><dd>développer → le <mark>développement</mark> ; payer → le <mark>paiement</mark></dd>
+    <dt>-ité, -té</dt><dd>difficile → la <mark>difficulté</mark> ; responsable → la <mark>responsabilité</mark></dd>
+    <dt>-ence, -ance</dt><dd>fréquent → la <mark>fréquence</mark> ; tolérant → la <mark>tolérance</mark></dd>
+    <dt>autres</dt><dd>choisir → le <mark>choix</mark> ; réussir → la <mark>réussite</mark> ; analyser → l'<mark>analyse</mark></dd>
+  </dl></div>`,
+  expl:`<p>Le sujet du verbe devient un <b>complément du nom</b>, introduit par <i>de</i> : <i>Les prix baissent → la baisse <b>des</b> prix.</i></p>
+  <div class="ex">
+    <p class="ok">Le chômage augmente. → <b>L'augmentation du chômage</b></p>
+    <p class="ok">Les étudiants réussissent. → <b>La réussite des étudiants</b></p>
+    <p class="ko">La baissation des prix</p>
+    <p class="ok">Le gouvernement réforme les retraites. → <b>La réforme des retraites</b></p>
+  </div>
+  <div class="tip"><b>Attention :</b> n'inventez pas de mots. En cas de doute, cherchez dans un dictionnaire : « baissation » ou « analysation » n'existent pas.</div>`,
+  quiz:[
+    ["Augmenter → l'___", ["augmentation","augmentement"], 0, "Suffixe -tion."],
+    ["Réussir →", ["la réussite","le réussissement"], 0, "Nom en -ite."],
+    ["Difficile →", ["la difficulté","la difficilité"], 0, "Nom en -té."],
+    ["Décider →", ["la décision","la décidation"], 0, "Nom en -sion."],
+    ["Former →", ["la formation","le formement"], 0, "Suffixe -tion."],
+    ["Développer →", ["le développement","la développation"], 0, "Suffixe -ment."],
+    ["Précis →", ["la précision","la précisité"], 0, "Nom en -sion."],
+    ["Nominalisez « Les prix ont baissé » :", ["La baisse des prix","La baissation des prix"], 0, "« baissation » n'existe pas."],
+    ["Analyser →", ["l'analyse","l'analysation"], 0, "« analysation » n'existe pas."],
+    ["Responsable →", ["la responsabilité","la responsablesse"], 0, "Suffixe -ité."],
+    ["S", "Réduire → la ___", "réduction", "Suffixe -tion."],
+    ["S", "Choisir → le ___", "choix", "Nom irrégulier : le choix."],
+    ["S", "Évaluer → l'___", "évaluation", "Suffixe -tion."],
+    ["S", "Fréquent → la ___", "fréquence", "Suffixe -ence."],
+    ["S", "Payer → le ___", ["paiement","payement"], "Suffixe -ment."],
+    ["S", "Libre → la ___", "liberté", "Suffixe -té."],
+    ["S", "Investir → l'___", "investissement", "Suffixe -ment."],
+    ["C", "Le chômage augmente.", ["L'augmentation du chômage","La hausse du chômage"], "Le verbe devient un nom ; le sujet devient complément du nom.", {lab:"Nominalisez la phrase"}],
+    ["C", "Les étudiants réussissent.", "La réussite des étudiants", "Le verbe devient un nom ; le sujet devient complément du nom.", {lab:"Nominalisez la phrase"}],
+    ["C", "Le gouvernement réforme les retraites.", ["La réforme des retraites","La réforme des retraites par le gouvernement"], "Le verbe devient un nom ; le COD devient complément du nom.", {lab:"Nominalisez la phrase"}]
+  ]}
+});
+
+}
+/* --- semaine-11.js --- */
+{
+// Semaine 11 : registres de langue · prépositions · paronymes
+addLessons({
+r31:{
+  regle:`<p>On distingue trois registres : <b>familier</b> (à l'oral entre proches), <b>courant</b> et <b>soutenu</b>. L'écrit universitaire demande un registre courant à soutenu.</p>
+  <div class="rulebox"><dl class="pair">
+    <dt>ça</dt><dd>→ <mark>cela</mark> : <i>Cela pose problème.</i></dd>
+    <dt>on</dt><dd>→ <mark>nous</mark> quand <i>on</i> désigne l'auteur et le lecteur</dd>
+    <dt>négation</dt><dd>toujours complète : <i>je <mark>ne</mark> sais <mark>pas</mark></i></dd>
+    <dt>lexique</dt><dd>boulot → <mark>travail</mark> ; bosser → <mark>travailler</mark> ; truc → <mark>élément, chose</mark> ; plein de → <mark>beaucoup de</mark> ; super → <mark>très</mark></dd>
+    <dt>abréviations</dt><dd>prof, fac, exam, info → <mark>enseignant, université, examen, information</mark></dd>
+  </dl></div>`,
+  expl:`<p>Une copie peut être juste sur le fond et perdre des points à cause d'un registre familier. Relisez-vous en cherchant les mots que vous diriez à un ami.</p>
+  <div class="ex">
+    <p class="ko">J'ai pas le temps de bosser.</p>
+    <p class="ok">Je <b>n'</b>ai <b>pas</b> le temps de <b>travailler</b>.</p>
+    <p class="ko">Les profs donnent plein de devoirs.</p>
+    <p class="ok">Les <b>enseignants</b> donnent <b>beaucoup</b> de devoirs.</p>
+    <p class="ok"><b>En revanche</b>, le coût est élevé. <span class="muted">(et non « par contre »)</span></p>
+  </div>
+  <div class="tip"><b>Mots à bannir à l'écrit :</b> ça, truc, machin, super, trop (pour « très »), genre, du coup, bosser, galérer, sympa.</div>`,
+  quiz:[
+    ["Quelle phrase convient à l'écrit universitaire ?", ["J'ai beaucoup de travail.","J'ai plein de travail."], 0, "« plein de » est familier → beaucoup de."],
+    ["Quelle phrase convient à l'écrit universitaire ?", ["Les enseignants sont bienveillants.","Les profs sont sympas."], 0, "Abréviation et mot familiers."],
+    ["Quelle phrase convient à l'écrit universitaire ?", ["Cela pose problème.","Ça pose problème."], 0, "« ça » est familier → cela."],
+    ["Quelle phrase convient à l'écrit universitaire ?", ["Il travaille beaucoup.","Il bosse dur."], 0, "« bosser » est familier."],
+    ["Quelle phrase convient à l'écrit universitaire ?", ["Nous pensons que cette mesure est utile.","On pense que cette mesure est utile."], 0, "À l'écrit, préférez « nous »."],
+    ["Quelle phrase convient à l'écrit universitaire ?", ["Je n'ai pas compris.","J'ai pas compris."], 0, "Négation complète à l'écrit."],
+    ["Quelle phrase convient à l'écrit universitaire ?", ["Cet élément est important.","Ce truc est important."], 0, "« truc » est familier."],
+    ["Quelle phrase convient à l'écrit universitaire ?", ["L'université est fermée.","La fac est fermée."], 0, "Pas d'abréviation familière."],
+    ["Quelle phrase convient à l'écrit universitaire ?", ["En revanche, le coût est élevé.","Par contre, le coût est élevé."], 0, "« par contre » est déconseillé à l'écrit."],
+    ["Quelle phrase convient à l'écrit universitaire ?", ["C'est très intéressant.","C'est super intéressant."], 0, "« super » est familier → très."],
+    ["S", "Je cherche un ___ pour l'été. (boulot)", ["emploi","travail","poste"], "« boulot » est familier."],
+    ["S", "Il y a ___ d'étudiants dans l'amphithéâtre. (plein)", "beaucoup", "« plein de » est familier → beaucoup de."],
+    ["S", "___ montre que la réforme est utile. (ça)", ["cela","ceci"], "« ça » est familier → cela."],
+    ["S", "Les étudiants ont passé l'___. (exam)", "examen", "Pas d'abréviation à l'écrit."],
+    ["S", "Ce film est ___ réussi. (super)", ["très","particulièrement","remarquablement","extrêmement"], "« super » est familier."],
+    ["S", "Il faut ___ régulièrement. (bosser)", "travailler", "« bosser » est familier."],
+    ["S", "Cette ___ pose un vrai problème. (truc)", ["chose","question","situation","difficulté"], "« truc » est familier."],
+    ["C", "J'ai pas le temps de bosser.", "Je n'ai pas le temps de travailler.", "Négation complète et vocabulaire courant."],
+    ["C", "Ça sert à rien de râler.", ["Cela ne sert à rien de se plaindre.","Il ne sert à rien de se plaindre.","Cela ne sert à rien de protester.","Il est inutile de se plaindre."], "« ça » → cela ; négation complète ; « râler » est familier."],
+    ["C", "Les profs donnent plein de devoirs.", ["Les enseignants donnent beaucoup de devoirs.","Les professeurs donnent beaucoup de devoirs."], "Pas d'abréviation ; « plein de » → beaucoup de."]
+  ]},
+r32:{
+  regle:`<p>Les prépositions ne se choisissent pas au hasard : elles dépendent du nom qui suit ou du verbe qui précède.</p>
+  <div class="rulebox"><dl class="pair">
+    <dt>lieux</dt><dd>ville → <mark>à</mark> Paris ; pays féminin ou commençant par une voyelle → <mark>en</mark> France, en Iran ; pays masculin → <mark>au</mark> Japon ; pluriel → <mark>aux</mark> États-Unis</dd>
+    <dt>transport</dt><dd>dans un véhicule → <mark>en</mark> train, en voiture ; sur → <mark>à</mark> pied, à vélo</dd>
+    <dt>durée</dt><dd><mark>en</mark> trois mois (temps nécessaire) ; <mark>dans</mark> deux jours (point futur)</dd>
+    <dt>verbes</dt><dd>penser <mark>à</mark>, participer <mark>à</mark>, s'intéresser <mark>à</mark>, différent <mark>de</mark> ; sans préposition : <mark>pallier</mark> un manque, <mark>se rappeler</mark> quelque chose</dd>
+  </dl></div>`,
+  expl:`<p>Deux constructions sont très souvent fautives dans les copies : <i>pallier à</i> et <i>se rappeler de</i>.</p>
+  <div class="ex">
+    <p class="ko">Il faut pallier à ce problème.</p>
+    <p class="ok">Il faut <b>pallier</b> ce problème.</p>
+    <p class="ko">Je me rappelle de son discours.</p>
+    <p class="ok">Je me <b>rappelle</b> son discours. / Je me <b>souviens de</b> son discours.</p>
+    <p class="ok">Il a rédigé son mémoire <b>en</b> trois mois ; il le soutiendra <b>dans</b> deux semaines.</p>
+  </div>
+  <div class="tip"><b>Pays à retenir :</b> au Canada, au Portugal, au Maroc, au Brésil, au Mexique ; en Italie, en Espagne, en Allemagne, en Israël.</div>`,
+  quiz:[
+    ["Il étudie ___ Japon.", ["au","en"], 0, "Pays masculin → au."],
+    ["Elle vit ___ Espagne.", ["en","au"], 0, "Pays féminin → en."],
+    ["Ils partent ___ États-Unis.", ["aux","en"], 0, "Pays au pluriel → aux."],
+    ["Je viens ___ pied.", ["à","en"], 0, "On n'est pas « dans » ses pieds → à."],
+    ["Il a écrit son mémoire ___ trois mois.", ["en","dans"], 0, "Durée nécessaire → en."],
+    ["Le cours reprend ___ deux semaines.", ["dans","en"], 0, "Point dans le futur → dans."],
+    ["Il faut pallier ___ manque de moyens.", ["le","au"], 0, "« pallier » se construit sans préposition."],
+    ["Je me rappelle ___.", ["cette conférence","de cette conférence"], 0, "« se rappeler » se construit sans « de »."],
+    ["Je pense ___ mon avenir.", ["à","de"], 0, "Penser à quelque chose."],
+    ["Il est arrivé ___ printemps.", ["au","en"], 0, "On dit au printemps, mais en été, en automne, en hiver."],
+    ["S", "Elle est partie étudier ___ Canada.", "au", "Pays masculin → au."],
+    ["S", "J'ai fait un stage ___ Italie.", "en", "Pays féminin → en."],
+    ["S", "Je vais à l'université ___ train.", "en", "Dans un véhicule → en."],
+    ["S", "Nous nous intéressons ___ la sociologie.", "à", "S'intéresser à."],
+    ["S", "Il habite ___ Marseille.", "à", "Ville → à."],
+    ["S", "Ce résultat est différent ___ celui de l'an dernier.", "de", "Différent de."],
+    ["S", "Elle participe ___ un colloque.", "à", "Participer à."],
+    ["C", "Je suis allé en Portugal.", "Je suis allé au Portugal.", "Pays masculin → au."],
+    ["C", "Il faut pallier à ce problème.", "Il faut pallier ce problème.", "« pallier » se construit sans préposition."],
+    ["C", "Je me rappelle de son discours.", ["Je me rappelle son discours.","Je me souviens de son discours."], "« se rappeler » se construit sans « de »."]
+  ]},
+r33:{
+  regle:`<p>Les <b>paronymes</b> sont des mots qui se ressemblent mais n'ont pas le même sens. Les confondre change le sens de la phrase.</p>
+  <div class="rulebox"><dl class="pair">
+    <dt>éminent</dt><dd>remarquable ≠ <mark>imminent</mark> : qui va arriver très bientôt</dd>
+    <dt>conjecture</dt><dd>hypothèse ≠ <mark>conjoncture</mark> : situation du moment</dd>
+    <dt>infecter</dt><dd>contaminer ≠ <mark>infester</mark> : envahir (insectes, rats)</dd>
+    <dt>effraction</dt><dd>entrée forcée ≠ <mark>infraction</mark> : non-respect d'une règle</dd>
+    <dt>recouvrer</dt><dd>retrouver ≠ <mark>recouvrir</mark> : couvrir de nouveau</dd>
+    <dt>perpétrer</dt><dd>commettre un crime ≠ <mark>perpétuer</mark> : faire durer</dd>
+    <dt>allocation</dt><dd>somme versée ≠ <mark>allocution</mark> : discours bref</dd>
+  </dl></div>`,
+  expl:`<p>Pour mémoriser, associez chaque mot à un mot de la même famille : <i>conjoncture</i> → conjoint, situation commune ; <i>allocution</i> → locution, parole ; <i>infraction</i> → enfreindre.</p>
+  <div class="ex">
+    <p class="ko">Un orage éminent menace la région.</p>
+    <p class="ok">Un orage <b>imminent</b> menace la région.</p>
+    <p class="ok">Il a <b>recouvré</b> la vue. <span class="muted">(il l'a retrouvée)</span></p>
+    <p class="ok">L'<b>acceptation</b> de la proposition / les différentes <b>acceptions</b> d'un mot <span class="muted">(ses sens)</span></p>
+  </div>
+  <div class="tip"><b>Autres paires :</b> prodige (enfant doué) / prodigue (qui dépense trop) ; collision (choc) / collusion (entente secrète) ; percepteur (des impôts) / précepteur (enseignant).</div>`,
+  quiz:[
+    ["Un ___ spécialiste du climat.", ["éminent","imminent"], 0, "= remarquable → éminent."],
+    ["Le départ est ___.", ["imminent","éminent"], 0, "= va arriver très bientôt → imminent."],
+    ["La ___ économique est difficile.", ["conjoncture","conjecture"], 0, "= situation du moment → conjoncture."],
+    ["Les voleurs sont entrés par ___.", ["effraction","infraction"], 0, "= en forçant l'entrée → effraction."],
+    ["La plaie s'est ___.", ["infectée","infestée"], 0, "= contaminée → infectée."],
+    ["Il a ___ la santé.", ["recouvré","recouvert"], 0, "= retrouvé → recouvré."],
+    ["Le président a prononcé une ___.", ["allocution","allocation"], 0, "= discours bref → allocution."],
+    ["Ce mot a plusieurs ___.", ["acceptions","acceptations"], 0, "= sens d'un mot → acceptions."],
+    ["Les traditions se ___ de génération en génération.", ["perpétuent","perpètrent"], 0, "= durent → se perpétuent."],
+    ["Le criminel a ___ un vol.", ["perpétré","perpétué"], 0, "= commis → perpétré."],
+    ["S", "Une ___ entre un camion et une voiture. (collision / collusion)", "collision", "= choc → collision."],
+    ["S", "Il perçoit une ___ logement. (allocation / allocution)", "allocation", "= somme versée → allocation."],
+    ["S", "Ce quartier est ___ de rats. (infecté / infesté)", "infesté", "= envahi → infesté."],
+    ["S", "Ce n'est qu'une ___ sans preuve. (conjecture / conjoncture)", "conjecture", "= hypothèse → conjecture."],
+    ["S", "Rouler trop vite est une ___ au code de la route. (effraction / infraction)", "infraction", "= non-respect d'une règle → infraction."],
+    ["S", "Cet enfant ___ joue du piano depuis l'âge de quatre ans. (prodige / prodigue)", "prodige", "= enfant exceptionnellement doué → prodige."],
+    ["S", "L'___ de la proposition a été unanime. (acception / acceptation)", "acceptation", "= fait d'accepter → acceptation."],
+    ["C", "Un orage éminent menace la région.", "Un orage imminent menace la région.", "= va arriver très bientôt → imminent."],
+    ["C", "La conjecture économique s'améliore.", "La conjoncture économique s'améliore.", "= situation du moment → conjoncture."],
+    ["C", "Il a enfin recouvert la vue.", "Il a enfin recouvré la vue.", "= retrouvé → recouvré."]
+  ]}
+});
+
+}
+/* --- semaine-12.js --- */
+{
+// Semaine 12 : révisions et bilan
+addLessons({
+r34:{
+  regle:`<p>Cette séance reprend les <b>homophones</b> et les <b>accords</b> des semaines 1 à 3, 5 et 8. Voici les tests à connaître par cœur.</p>
+  <div class="rulebox"><dl class="pair">
+    <dt>a / à</dt><dd>remplacez par <mark>avait</mark></dd>
+    <dt>-é / -er</dt><dd>remplacez par <mark>vendu / vendre</mark></dd>
+    <dt>ce / se</dt><dd>devant un verbe, dites <mark>je me</mark></dd>
+    <dt>leur</dt><dd>devant un verbe, dites <mark>lui</mark> → jamais de s</dd>
+    <dt>qu'elle</dt><dd>remplacez par <mark>qu'il</mark></dd>
+    <dt>participe</dt><dd>être → accord avec le sujet ; avoir → accord avec le COD <mark>placé avant</mark></dd>
+  </dl></div>`,
+  expl:`<h3>Votre méthode de relecture</h3>
+  <ul>
+    <li><b>Première lecture :</b> le sens. Votre avis est-il clair et justifié ?</li>
+    <li><b>Deuxième lecture :</b> chaque verbe. Trouvez son sujet, vérifiez la terminaison.</li>
+    <li><b>Troisième lecture :</b> les petits mots (a, à, et, est, ce, se, leur) et les participes passés.</li>
+  </ul>
+  <div class="ex">
+    <p class="ko">Les résultats qu'ils ont obtenu sont excellents.</p>
+    <p class="ok">Les résultats qu'ils ont <b>obtenus</b> sont excellents. <span class="muted">(que = les résultats, placé avant)</span></p>
+    <p class="ko">Il à oublier ses notes.</p>
+    <p class="ok">Il <b>a</b> <b>oublié</b> ses notes. <span class="muted">(il avait vendu)</span></p>
+  </div>
+  <div class="tip"><b>Conseil :</b> relisez votre texte en commençant par la dernière phrase. Vous lisez alors les mots, et plus seulement le sens.</div>`,
+  quiz:[
+    ["Elle ___ partie ___ Lyon.", ["est … à","et … a","est … a"], 0, "« Elle était partie » → est ; « avait Lyon » est impossible → à."],
+    ["Les étudiants ___ remis ___ copies.", ["ont … leurs","on … leur","ont … leur"], 0, "« avaient remis » → ont ; plusieurs copies → leurs."],
+    ["Il ___ trompé de salle.", ["s'est","c'est"], 0, "« Je me suis trompé » → s'est."],
+    ["Les notes qu'il a ___ sont bonnes.", ["obtenues","obtenu"], 0, "« que » (= les notes) placé avant : accord."],
+    ["___ les candidates sont ___.", ["Toutes … arrivées","Tous … arrivés","Toute … arrivée"], 0, "Accord au féminin pluriel avec « les candidates »."],
+    ["___ est votre avis ?", ["Quel","Qu'elle"], 0, "« Qu'il est votre avis » est impossible → quel."],
+    ["Il faut ___ les sources. (citer)", ["citer","cité"], 0, "« Il faut vendre » → infinitif."],
+    ["Je ___ ai donné mes conseils.", ["leur","leurs"], 0, "Devant un verbe : « lui ai donné » → leur."],
+    ["Ce sont les ___ erreurs que l'an passé.", ["mêmes","même"], 0, "= erreurs identiques → mêmes."],
+    ["Des analyses ___.", ["précises","précis"], 0, "Accord avec « analyses », féminin pluriel."],
+    ["S", "Ils ___ fini leur travail. (avoir)", "ont", "« Ils avaient fini » → ont."],
+    ["S", "Elle s'est ___ très tôt. (lever)", "levée", "Elle a levé qui ? elle-même, placé avant → accord."],
+    ["S", "Je vais ___ mon mémoire. (déposer)", "déposer", "Après « aller » → infinitif."],
+    ["S", "___ une question difficile.", "c'est", "« Cela est » → c'est."],
+    ["S", "Le professeur a parlé aux étudiants : il ___ a donné des conseils.", "leur", "« il lui a donné » → leur, invariable."],
+    ["S", "Les copies que j'ai ___ sont prêtes. (corriger)", "corrigées", "« que » (= les copies) placé avant : accord."],
+    ["S", "___ la classe a participé.", "toute", "Devant « la classe », féminin singulier → toute."],
+    ["C", "Les résultats qu'ils ont obtenu sont excellents.", "Les résultats qu'ils ont obtenus sont excellents.", "« que » (= les résultats) placé avant : accord."],
+    ["C", "Il à oublier ses notes.", "Il a oublié ses notes.", "« il avait » → a ; « il a vendu » → oublié."],
+    ["C", "Les étudiantes se sont inscrit en master.", "Les étudiantes se sont inscrites en master.", "Elles ont inscrit qui ? elles-mêmes → accord."]
+  ]},
+r35:{
+  regle:`<p>Cette séance reprend la <b>conjugaison</b> et la <b>syntaxe</b> des semaines 3, 4, 6, 7, 9 et 10.</p>
+  <div class="rulebox"><dl class="pair">
+    <dt>si</dt><dd>jamais de conditionnel après <i>si</i> : <mark>si j'avais</mark>, je ferais</dd>
+    <dt>subjonctif</dt><dd>après <i>bien que, pour que, il faut que</i> : <mark>qu'il soit, qu'il fasse</mark></dd>
+    <dt>concordance</dt><dd>verbe principal au passé : futur → <mark>conditionnel</mark>, présent → <mark>imparfait</mark></dd>
+    <dt>dont</dt><dd>remplace « de + nom » ; jamais avec « en »</dd>
+    <dt>négation</dt><dd>toujours <mark>ne … pas</mark> à l'écrit, <mark>on n'a</mark> pas</dd>
+    <dt>indirecte</dt><dd>je me demande <mark>si</mark>…, pas « est-ce que »</dd>
+  </dl></div>`,
+  expl:`<p>Ces erreurs sont des erreurs de <b>construction</b> : le correcteur automatique ne les voit pas, c'est à vous de les repérer.</p>
+  <div class="ex">
+    <p class="ko">Si je serais ministre, je changerais la loi.</p>
+    <p class="ok">Si j'<b>étais</b> ministre, je changerais la loi.</p>
+    <p class="ko">Il faut que tu viens demain.</p>
+    <p class="ok">Il faut que tu <b>viennes</b> demain.</p>
+    <p class="ko">C'est le sujet dont je t'en ai parlé.</p>
+  </div>
+  <div class="tip"><b>Conseil :</b> repérez dans votre texte chaque « si », chaque « que » et chaque « dont » : ce sont les endroits où se cachent ces erreurs.</div>`,
+  quiz:[
+    ["Si j'___ le temps, je viendrais.", ["avais","aurais"], 0, "Jamais de conditionnel après si."],
+    ["Bien qu'il ___ tard, nous continuons.", ["soit","est"], 0, "Bien que + subjonctif."],
+    ["Les résultats de l'enquête ___ clairs.", ["sont","est"], 0, "Le sujet est « les résultats »."],
+    ["C'est le livre ___ j'ai besoin.", ["dont","que"], 0, "Avoir besoin de → dont."],
+    ["Il a dit qu'il ___ le lendemain.", ["viendrait","viendra"], 0, "Futur vu depuis le passé → conditionnel."],
+    ["Quelle phrase est correcte ?", ["On n'a pas fini.","On a pas fini."], 0, "« Il n'a pas fini » → on n'a pas."],
+    ["Quelle phrase est correcte ?", ["Je me demande s'il viendra.","Je me demande est-ce qu'il viendra."], 0, "Interrogation indirecte : si."],
+    ["La loi a été ___.", ["votée","voté"], 0, "Passif : accord avec « la loi »."],
+    ["Il faut que tu ___ ce dossier.", ["finisses","finis"], 0, "Il faut que + subjonctif."],
+    ["C'est moi qui ___ raison.", ["ai","a"], 0, "« qui » remplace « moi » → ai."],
+    ["S", "Demain, j'___ mon dossier. (envoyer, futur)", "enverrai", "Futur de envoyer : j'enverrai."],
+    ["S", "Je veux que vous ___ attentifs. (être)", "soyez", "Vouloir que + subjonctif : que vous soyez."],
+    ["S", "La ville ___ j'habite est calme.", "où", "Lieu → où."],
+    ["S", "Je savais qu'il ___ raison. (avoir)", "avait", "Verbe principal au passé → imparfait."],
+    ["S", "Les mesures ont été ___ hier. (prendre)", "prises", "Passif : accord avec « les mesures »."],
+    ["S", "___-t-il terminé ? (avoir)", "a", "Inversion : a-t-il terminé ?"],
+    ["S", "Ma collègue et moi ___ d'accord. (être)", "sommes", "Ma collègue et moi = nous → sommes."],
+    ["C", "Si je serais ministre, je changerais la loi.", "Si j'étais ministre, je changerais la loi.", "Jamais de conditionnel après si."],
+    ["C", "Il faut que tu viens demain.", "Il faut que tu viennes demain.", "Il faut que + subjonctif."],
+    ["C", "C'est le sujet dont je t'en ai parlé.", "C'est le sujet dont je t'ai parlé.", "« dont » remplace déjà le complément : supprimez « en »."]
+  ]},
+r36:{
+  regle:`<p>Ce bilan final mélange <b>toutes les règles</b> du programme. Prenez votre temps et appliquez les tests appris.</p>
+  <div class="rulebox"><dl class="pair">
+    <dt>orthographe</dt><dd>homophones, accords, participes passés, nombres, couleurs, noms composés</dd>
+    <dt>conjugaison</dt><dd>futur et conditionnel, subjonctif, concordance des temps, passif</dd>
+    <dt>syntaxe</dt><dd>relatifs, négation, interrogation, discours rapporté, phrase complexe</dd>
+    <dt>style</dt><dd>connecteurs, registre, ponctuation, majuscules, prépositions, paronymes</dd>
+  </dl></div>`,
+  expl:`<p>Après ce bilan, ouvrez l'onglet <b>Mes progrès</b> : les règles marquées « À revoir » sont celles à retravailler en priorité. Refaites leur leçon, puis une rédaction.</p>
+  <div class="ex">
+    <p class="ok">Votre objectif : <b>80 %</b> de bonnes réponses ou plus.</p>
+    <p class="ok">Une erreur ? Lisez l'explication : elle indique quelle règle s'applique.</p>
+  </div>
+  <div class="tip"><b>Pour la suite :</b> continuez à écrire régulièrement. Trois ou quatre phrases bien relues valent mieux qu'une longue page écrite vite.</div>`,
+  quiz:[
+    ["Quelle phrase est correcte ?", ["Quant à moi, je suis d'accord.","Quand à moi, je suis d'accord."], 0, "= en ce qui me concerne → quant à."],
+    ["Quelle phrase est correcte ?", ["Quoi qu'il dise, il a tort.","Quoiqu'il dise, il a tort."], 0, "= quelle que soit la chose qu'il dise → quoi qu'."],
+    ["80 s'écrit :", ["quatre-vingts","quatre-vingt"], 0, "« vingt » multiplié et en fin de nombre → s."],
+    ["Des chaussures ___.", ["marron","marrons"], 0, "« marron » vient d'un nom → invariable."],
+    ["Un ___ professeur.", ["éminent","imminent"], 0, "= remarquable → éminent."],
+    ["Quelle phrase est bien ponctuée ?", ["Cependant, la réforme est contestée.","Cependant la réforme, est contestée."], 0, "Virgule après le connecteur, jamais avant le verbe."],
+    ["Quelle écriture est correcte ?", ["Les étudiants français","Les étudiants Français"], 0, "Adjectif → minuscule."],
+    ["Le pluriel correct est :", ["des arcs-en-ciel","des arc-en-ciels"], 0, "Nom + en + nom : seul le premier s'accorde."],
+    ["Elle s'est ___ les mains.", ["lavé","lavée"], 0, "COD « les mains » placé après → pas d'accord."],
+    ["Elle part ___ Portugal.", ["au","en"], 0, "Pays masculin → au."],
+    ["S", "___ à la méthode, elle est solide.", "quant", "= en ce qui concerne la méthode → quant à."],
+    ["S", "200 → ___", ["deux cents","deux-cents"], "« cent » multiplié et en fin de nombre → s."],
+    ["S", "Augmenter → l'___", "augmentation", "Nominalisation en -tion."],
+    ["S", "Ils se sont ___ des lettres. (écrire)", "écrit", "COD « des lettres » placé après → pas d'accord."],
+    ["S", "Il y a ___ d'erreurs. (plein)", "beaucoup", "« plein de » est familier → beaucoup de."],
+    ["S", "Les enfants que j'ai ___ jouer riaient. (voir)", "vus", "Ce sont les enfants qui jouent → accord."],
+    ["S", "Les questions ___ elle a répondu étaient difficiles.", "auxquelles", "Répondre à + féminin pluriel → auxquelles."],
+    ["C", "Les étudiants on rendu leur mémoires.", "Les étudiants ont rendu leurs mémoires.", "« avaient rendu » → ont ; plusieurs mémoires → leurs."],
+    ["C", "Bien qu'il est tard, ça vaut la peine de continuer.", ["Bien qu'il soit tard, cela vaut la peine de continuer.","Bien qu'il soit tard, il vaut la peine de continuer."], "Bien que + subjonctif ; « ça » → cela."],
+    ["C", "Si j'aurais su, j'aurais révisé plus tôt.", "Si j'avais su, j'aurais révisé plus tôt.", "Jamais de conditionnel après si."]
+  ]}
+});
+
+}
+
 /* Ordre des exercices : on alterne un choix multiple et une question au clavier
    (phrases à trou d'abord, phrases à corriger à la fin, les plus difficiles). */
 for(const L of Object.values(LESSONS)){
@@ -742,10 +2136,13 @@ const KIND = {qcm:"Choisissez la bonne réponse", saisie:"Écrivez le mot manqua
 function freshQuiz(L){ return {i:0, ans:Array(L.quiz.length).fill(null)}; }
 function norm(s){ return String(s).toLowerCase().replace(/[’`]/g,"'").replace(/[.,;:!?…«»"]/g," ").replace(/\s+/g," ").trim(); }
 function noAcc(s){ return s.normalize("NFD").replace(/[̀-ͯ]/g,""); }
+// Mode strict (leçons sur la virgule, les majuscules…) : on garde majuscules et ponctuation, sauf le point final.
+function normStrict(s){ return String(s).replace(/[’`]/g,"'").replace(/\s+([,.;:!?])/g,"$1").replace(/([,;:])(?=\S)/g,"$1 ").replace(/\s+/g," ").trim().replace(/[\s.!?…]+$/,""); }
 function checkTyped(it, val){
-  const v = norm(val);
-  const ok = it.a.some(a=>norm(a)===v);
-  const accents = !ok && it.a.some(a=>noAcc(norm(a))===noAcc(v));
+  const N = it.strict ? normStrict : norm;
+  const v = N(val);
+  const ok = it.a.some(a=>N(a)===v);
+  const accents = !ok && it.a.some(a=>noAcc(N(a))===noAcc(v));
   return {v:val, ok, accents};
 }
 function expected(it){ return (it.t||"qcm")==="qcm" ? it.o[it.a] : it.a[0]; }
@@ -780,7 +2177,7 @@ function viewQuiz(L, qs){
   return `<div class="stack" id="quiz">
     <div class="qhead"><span class="eyebrow">Question ${qs.i+1} sur ${n}</span><span class="muted tab">${good}/${answered} juste${good>1?"s":""}</span></div>
     <div class="meter"><i style="width:${pct(qs.i/n)}%"></i></div>
-    <div class="q"><span class="kind ${kind}">${KIND[kind]}</span>${field}${fb}</div>
+    <div class="q"><span class="kind ${kind}">${esc(it.lab || KIND[kind])}</span>${field}${fb}</div>
   </div>`;
 }
 function persistQuiz(id){ S.lessons[id] = {...(S.lessons[id]||{}), inprog:quizState}; save(); }
