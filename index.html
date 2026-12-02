@@ -207,6 +207,22 @@ mark{background:none;color:var(--accent);font-weight:700}
 .toast{position:fixed;left:0;right:0;bottom:calc(74px + env(safe-area-inset-bottom,0px));margin:0 auto;width:min(616px,calc(100% - 24px));z-index:30;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);box-shadow:0 8px 28px rgba(20,18,42,.18);font-size:.95rem;line-height:1.45}
 .toast.ok{border-color:var(--green)}
 .toast.ok .to{color:var(--green)} .toast s{color:var(--red)}
+/* correction des rédactions */
+.hl{white-space:pre-wrap;line-height:1.9}
+.lterr{background:var(--red-soft);color:var(--ink);border-radius:4px;padding:1px 3px;text-decoration:underline wavy var(--red);text-underline-offset:4px}
+.lterr sup,.fixnum.sm{font-size:.7em;font-weight:700;color:var(--red)}
+.fixnum.sm{width:22px;height:22px;background:var(--red-soft);font-size:.8rem}
+.rlink{color:var(--accent);font-weight:700;font-size:.88rem}
+.auto{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.auto input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:var(--accent)}
+.model{line-height:1.9}
+.m-A{background:var(--accent-soft);border-radius:4px;padding:1px 2px}
+.m-R{background:var(--green-soft);border-radius:4px;padding:1px 2px}
+.m-E{background:var(--amber-soft);border-radius:4px;padding:1px 2px}
+.m-C{font-weight:700;color:var(--red)}
+.mlegend{flex-wrap:wrap;gap:8px}
+.mlegend span::before{display:none}
+.mlegend span{padding:2px 8px}
 .stat{padding:12px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;gap:2px;min-width:0}
 .stat .big{font-family:var(--f-display);font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums}
 .stat .lbl{font-size:.78rem;color:var(--muted);line-height:1.25}
@@ -344,6 +360,9 @@ function parseText(w, T){
   return {w:+w, titre:T.titre, paras, errs};
 }
 function addTexts(obj){ for(const [w, T] of Object.entries(obj)) TEXTS[w] = parseText(w, T); }
+/* Réponses modèles des rédactions (src/lecons/modeles.js) */
+const MODELS = {};
+function addModels(obj){ Object.assign(MODELS, obj); }
 const WEEKS = 12;
 
 /* ============ CONTENU DES LEÇONS (semaine 1) ============ */
@@ -493,6 +512,26 @@ function mkQ(x){
   return {q:a0, o:idx.map(i => a1[i]), a:idx.indexOf(a2), why:a3, ...(opt||{})};
 }
 function addLessons(obj){ for(const [id, L] of Object.entries(obj)) LESSONS[id] = {...L, quiz:L.quiz.map(mkQ)}; }
+/* --- modeles.js --- */
+{
+// Réponses modèles des rédactions (une par sujet), montrées après la correction.
+// Repères : <<A|avis>>  <<R|argument>>  <<E|exemple>>  <<C|connecteur>>
+addModels({
+w1:`<<A|À mon avis, le téléphone portable devrait être rangé pendant les cours, sans être formellement interdit.>> <<C|En effet,>> <<R|les notifications détournent l'attention et empêchent de suivre un raisonnement jusqu'au bout.>> <<C|Par exemple,>> <<E|un étudiant qui consulte ses messages pendant une démonstration perd souvent le fil et doit tout reprendre seul.>> <<C|Cependant,>> une interdiction totale serait difficile à imposer à des adultes ; <<C|c'est pourquoi>> je préfère une règle de bon sens, expliquée en début d'année.`,
+w3:`<<A|Je suis favorable à la gratuité des études supérieures, qui garantit l'égalité des chances.>> <<C|En effet,>> <<R|les frais d'inscription découragent les jeunes issus de familles modestes, qui renoncent parfois à la formation qui leur convenait.>> <<C|Par exemple,>> <<E|un lycéen brillant dont les parents ne peuvent pas financer un master risque de chercher un emploi immédiat plutôt que de poursuivre ses études.>> <<C|Certes,>> cette gratuité a un coût pour l'État, <<C|mais>> il s'agit d'un investissement dans l'avenir du pays.`,
+w5:`<<A|Selon moi, les cours en ligne ne peuvent pas remplacer entièrement les cours en présentiel.>> <<C|En effet,>> <<R|l'échange direct avec l'enseignant et les autres étudiants aide à comprendre et à rester motivé.>> <<C|Par exemple,>> <<E|pendant les confinements, beaucoup d'étudiants seuls devant leur écran ont décroché faute de contacts.>> <<C|En revanche,>> les cours en ligne restent utiles pour réviser ou pour les étudiants salariés ; <<C|c'est pourquoi>> un équilibre entre les deux me paraît la meilleure solution.`,
+w7:`<<A|Je pense que les réseaux sociaux favorisent l'expression, mais pas toujours le débat démocratique.>> <<C|Certes,>> ils permettent à chacun de donner son avis et de s'informer rapidement. <<C|Toutefois,>> <<R|leurs algorithmes nous montrent surtout des opinions proches des nôtres, ce qui enferme chacun dans ses certitudes.>> <<C|Par exemple,>> <<E|pendant une campagne électorale, deux personnes peuvent recevoir des informations si différentes qu'elles ne parviennent plus à discuter.>>`,
+w9:`<<A|Je suis favorable à des mesures ciblées pour diversifier le recrutement des grandes écoles.>> <<C|En effet,>> <<R|les élèves de milieux modestes ont souvent les capacités nécessaires, mais ils ne connaissent pas ces filières ou n'osent pas s'y présenter.>> <<C|Par exemple,>> <<E|les programmes de tutorat qui accompagnent des lycéens de quartiers populaires permettent à certains d'entre eux d'intégrer ces écoles.>> <<C|Ainsi,>> l'égalité des chances devient une réalité et non un simple principe.`,
+w11:`<<A|À mon avis, il faut réduire la place de la voiture en ville, à condition de proposer de vraies solutions de remplacement.>> <<C|En effet,>> <<R|la circulation automobile pollue l'air et rend les rues bruyantes et dangereuses.>> <<C|Par exemple,>> <<E|dans les villes qui ont multiplié les pistes cyclables, de nombreux habitants se rendent désormais au travail à vélo.>> <<C|Cependant,>> les habitants des zones rurales ont encore besoin de leur voiture pour venir en ville, et il faut en tenir compte.`,
+w13:`<<A|Je ne crois pas que les jeunes s'engagent moins que leurs parents : ils s'engagent autrement.>> <<C|Certes,>> ils votent moins souvent et adhèrent rarement à un parti. <<C|Pourtant,>> <<R|ils se mobilisent volontiers pour des causes précises, comme l'environnement ou l'égalité.>> <<C|Par exemple,>> <<E|les marches pour le climat ont rassemblé des milliers de lycéens et d'étudiants dans de nombreuses villes.>>`,
+w15:`<<A|Selon moi, le télétravail améliore la qualité de vie, à condition de ne pas être pratiqué tous les jours.>> <<C|En effet,>> <<R|il supprime les longs trajets et laisse plus de temps pour la famille ou les loisirs.>> <<C|Par exemple,>> <<E|un salarié qui passe deux heures par jour dans les transports récupère quatre heures par semaine avec deux jours de télétravail.>> <<C|Toutefois,>> travailler seul chez soi peut isoler ; <<C|c'est pourquoi>> un rythme mixte me semble idéal.`,
+w17:`<<A|Je suis convaincu qu'il faut limiter le temps d'écran des jeunes enfants.>> <<C|En effet,>> <<R|un enfant a besoin de jouer, de bouger et de parler avec les autres pour se développer.>> <<C|Par exemple,>> <<E|un enfant qui passe ses soirées devant une tablette dort souvent moins bien et se concentre plus difficilement à l'école.>> <<C|Cependant,>> interdire totalement les écrans serait irréaliste : il vaut mieux fixer des règles claires et les expliquer.`,
+w19:`<<A|À mon avis, les stages longs non rémunérés devraient être interdits.>> <<C|En effet,>> <<R|un stagiaire fournit un vrai travail et n'a souvent pas les moyens de vivre plusieurs mois sans revenu.>> <<C|Par exemple,>> <<E|un étudiant dont les parents ne peuvent pas l'aider devra refuser un stage dans une grande ville, même s'il correspond parfaitement à son projet.>> <<C|Ainsi,>> ces stages favorisent les étudiants les plus aisés et renforcent les inégalités.`,
+w21:`<<A|Je suis plutôt favorable à une taxe plus forte sur les produits mauvais pour la santé.>> <<C|En effet,>> <<R|le prix influence les habitudes de consommation, surtout chez les jeunes.>> <<C|Par exemple,>> <<E|la hausse du prix du tabac a contribué à réduire le nombre de fumeurs.>> <<C|Cependant,>> une telle taxe pèse d'abord sur les ménages modestes ; <<C|c'est pourquoi>> son produit devrait financer la prévention et rendre les aliments sains plus accessibles.`,
+w23:`<<A|Je ne suis pas favorable à l'abaissement du droit de vote à seize ans.>> <<C|En effet,>> <<R|à cet âge, la plupart des jeunes dépendent encore de leurs parents et découvrent à peine les grands enjeux politiques.>> <<C|Par exemple,>> <<E|un jeune de seize ans n'a souvent jamais eu à gérer un budget ni à payer d'impôts, ce qui rend certains débats abstraits pour lui.>> <<C|En revanche,>> il faudrait renforcer l'éducation civique au lycée pour mieux préparer les futurs électeurs.`
+});
+
+}
 /* --- semaine-02.js --- */
 {
 // Semaine 2 : ce/se, ces/ses, c'est/s'est · leur/leurs · quel/qu'elle
@@ -1899,7 +1938,7 @@ Cependant, le travail étudiant a un coût. {{Quelle|Quel|r6|Accord avec « temp
 
 Les universités commencent à réagir. Certaines proposent des emplois sur le campus, à la bibliothèque ou à l'accueil, avec des horaires compatibles avec les cours. D'autres accordent un statut particulier aux étudiants salariés, qui peuvent ainsi être dispensés de certains contrôles.
 
-Il faudrait donc {{aidé|aider|r2|Après « il faudrait » → infinitif.}} ces étudiants, par exemple en leur proposant des horaires adaptés. Ainsi, chacun pourrait réussir, {{quelque|quel que|r6|Devant « soit » : quel que, en deux mots, accordé avec « sa situation ».}} soit sa situation.`},
+Il faudrait donc {{aidé|aider|r2|Après « il faudrait » → infinitif.}} ces étudiants, par exemple en leur proposant des horaires adaptés. Ainsi, chacun pourrait réussir, {{quelque|quelle que|r6|Devant « soit » : quel que, en deux mots, accordé avec « sa situation » (féminin) → quelle que.}} soit sa situation.`},
 3:{
   titre:"Un service civique pour tous ?",
   texte:`Le gouvernement envisage de rendre le service civique obligatoire pour {{tout|tous|r8|Devant « les jeunes », masculin pluriel → tous.}} les jeunes de dix-huit ans. Les partisans de cette mesure {{affirme|affirment|r7|Le sujet est « les partisans », pluriel.}} qu'elle renforcerait la cohésion sociale.
@@ -2092,7 +2131,7 @@ function words(t){ return (t.match(/[A-Za-zÀ-ÿ0-9’'-]+/g)||[]).length; }
 function writingRuleErrors(id){
   const v = S.writings[id], st = writingStatus(id);
   if(st==="corrige" && v.result) return (v.result.forme?.erreurs||[]).map(e=>e.regle);
-  if(st==="verifie" && v.local) return (v.local.warn||[]).map(w=>w.r);
+  if(st==="verifie" && v.local) return formeItems(v.local).map(w=>w.r);
   return null;
 }
 // Fautes manquées ou mal corrigées dans un texte terminé : elles comptent comme des erreurs sur la règle.
@@ -2259,7 +2298,7 @@ function lessonItem(r, i){
 function writingItem(x, i){
   const st = writingStatus(x.id), res = S.writings[x.id]?.result, loc = S.writings[x.id]?.local;
   const chip = st==="corrige" ? `<span class="chip done">Corrigée · fond ${res.fond.note}/10 · forme ${res.forme.note}/10</span>`
-    : st==="verifie" ? `<span class="chip done">Corrigée · fond ${loc.fondScore ?? "–"}/6 · ${loc.warn.length} remarque${loc.warn.length>1?"s":""} de forme</span>`
+    : st==="verifie" ? `<span class="chip done">Corrigée · fond ${loc.fondScore ?? "–"}/6 · ${formeItems(loc).length} remarque${formeItems(loc).length>1?"s":""} de forme</span>`
     : st==="brouillon" ? `<span class="chip wait">Brouillon</span>` : `<span class="chip todo">À faire</span>`;
   return `<a href="#redaction-${x.id}" class="item write"><span class="num">R</span><span class="body">
     <span class="meta">Rédaction argumentée · 3 à 4 phrases</span><h3>${esc(x.q)}</h3><span>${chip}</span></span></a>`;
@@ -2346,7 +2385,7 @@ function viewProgress(){
   const ver = WRITINGS.filter(x=>writingStatus(x.id)==="verifie" && S.writings[x.id].local).map(x=>S.writings[x.id].local);
   const crit = [["ok3","3 ou 4 phrases"],["opinion","Avis clairement exprimé"],["arg","Avis justifié par un argument"],["exemple","Exemple donné"],["connect","Idées reliées par des connecteurs"]];
   const offline = ver.length ? `<div class="rules">${crit.map(([k,l])=>{ const c = ver.filter(v=>v[k]).length; return `<div class="rule"><span class="t">${l}</span><span class="d">${c} rédaction${c>1?"s":""} sur ${ver.length}</span><span class="chip ${c/ver.length>=.8?"done":c/ver.length>=.5?"wait":"bad"}">${pct(c/ver.length)} %</span></div>`; }).join("")}</div>
-    <p class="muted" style="font-size:.9rem">Remarques de forme : ${(ver.reduce((s,v)=>s+v.warn.length,0)/ver.length).toFixed(1).replace(".",",")} en moyenne par rédaction.</p>` : "";
+    <p class="muted" style="font-size:.9rem">Remarques de forme : ${(ver.reduce((s,v)=>s+formeItems(v).length,0)/ver.length).toFixed(1).replace(".",",")} en moyenne par rédaction.</p>` : "";
   const last = corr.slice(-8);
   const bars = !last.length && ver.length ? offline : last.length ? `<div class="bars" aria-label="Notes des dernières rédactions">${last.map(v=>`<div class="b" title="Fond ${v.result.fond.note}/10, forme ${v.result.forme.note}/10"><i class="f" style="height:${v.result.fond.note*10}%"></i><i class="m" style="height:${v.result.forme.note*10}%"></i></div>`).join("")}</div>
     <div class="legend"><span style="--c:var(--accent)">Fond</span><span style="--c:var(--red)">Forme</span><span>sur 10, ${last.length} dernière${last.length>1?"s":""} rédaction${last.length>1?"s":""}</span></div>`
@@ -2611,6 +2650,84 @@ function bindText(w){
 }
 
 /* ---- Rédaction ---- */
+/* ---- Correction des rédactions ----
+   Toujours (hors ligne) : critères de fond, pièges fréquents, auto-évaluation, réponse modèle.
+   En plus si le téléphone est connecté : orthographe et grammaire vérifiées par LanguageTool. */
+const LT_URL = "https://api.languagetool.org/v2/check";
+let ltBusy = null;
+async function ltCheck(text){
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 15000);
+  try{
+    const r = await fetch(LT_URL, {method:"POST", body:new URLSearchParams({text, language:"fr"}), signal:ctl.signal});
+    if(!r.ok) throw new Error("HTTP " + r.status);
+    const d = await r.json();
+    const matches = (d.matches || []).slice(0, 30).map(m => ({
+      offset:m.offset, length:m.length, extrait:text.substr(m.offset, m.length), msg:String(m.message || ""),
+      repl:(m.replacements || []).slice(0, 3).map(x => String(x.value)), cat:m.rule?.category?.id || "", id:m.rule?.id || ""}));
+    matches.forEach(m => m.r = ltRule(m));
+    return {status:"ok", matches};
+  }catch(e){ return {status: navigator.onLine === false ? "offline" : "error"}; }
+  finally{ clearTimeout(timer); }
+}
+// Relie une faute signalée par LanguageTool à une règle du programme (pour le suivi des progrès).
+function ltRule(m){
+  const ex = m.extrait.toLowerCase().replace(/’/g, "'"), rep = (m.repl[0] || "").toLowerCase().replace(/’/g, "'"), id = m.id, cat = m.cat;
+  const ws = [...ex.split(/\s+/), ...rep.split(/\s+/)];
+  const has = list => ws.some(x => list.includes(x));
+  if(cat === "TYPOGRAPHY" || cat === "PUNCTUATION" || /VIRG|ESPACE|PUNCT|COMMA/.test(id)) return "r17";
+  if(cat === "CASING" || /MAJUSC|UPPERCASE|CASING/.test(id)) return "r18";
+  if(has(["a","à","et","est","ou","où","on","ont"])) return "r1";
+  if(has(["ce","se","ces","ses","c'est","s'est"])) return "r4";
+  if(has(["leur","leurs"])) return "r5";
+  if(has(["quel","quelle","quels","quelles","qu'elle","qu'elles"])) return "r6";
+  if(has(["tout","tous","toute","toutes"])) return "r8";
+  if(has(["même","mêmes"])) return "r9";
+  if(has(["quand","quant","qu'en"])) return "r21";
+  if(has(["quoique","quoi"])) return "r20";
+  if(has(["ça","cela"])) return "r31";
+  if((/é$/.test(ex) && /er$/.test(rep)) || (/er$/.test(ex) && /é$/.test(rep)) || /infinitif/i.test(m.msg)) return "r2";
+  if(/SUBJ/.test(id)) return "r11";
+  if(/CONDITIONNEL|SI_/.test(id)) return "r10";
+  if(id === "QUE_AVOIR" || /PPA|PARTICIPE/.test(id)) return "r3";
+  if(cat === "AGREEMENT") return /(é|ée|és|ées|ie|ies|ue|ues|is|us)$/.test(rep) ? "r3" : "r22";
+  if(/ACCORD|SUJET|VERB/.test(id)) return "r7";
+  return "autre";
+}
+// Toutes les remarques de forme : LanguageTool d'abord, puis les pièges repérés hors ligne qui ne font pas doublon.
+function formeItems(lc){
+  const lt = lc.lt?.status === "ok" ? lc.lt.matches.map((m, i) => ({src:"lt", n:i + 1, extrait:m.extrait, msg:m.msg, repl:m.repl, r:m.r})) : [];
+  // doublon = le piège repéré hors ligne chevauche, dans le texte, une faute déjà signalée par LanguageTool
+  const text = (lc.text || "").toLowerCase(), ranges = lc.lt?.status === "ok" ? lc.lt.matches : [];
+  const dup = w => { const p = text.indexOf(w.extrait.toLowerCase().replace(/…$/, ""));
+    return p >= 0 && ranges.some(m => p < m.offset + m.length && m.offset < p + w.extrait.length); };
+  const loc = (lc.warn || []).filter(w => !dup(w))
+    .map(w => ({src:"local", extrait:w.extrait, msg:w.msg, repl:[], r:w.r}));
+  return [...lt, ...loc];
+}
+function highlightText(text, matches){
+  let out = "", pos = 0;
+  matches.forEach((m, i) => {
+    if(m.offset < pos) return;
+    out += esc(text.slice(pos, m.offset)) + `<mark class="lterr"><sup>${i + 1}</sup>${esc(text.substr(m.offset, m.length))}</mark>`;
+    pos = m.offset + m.length;
+  });
+  return out + esc(text.slice(pos));
+}
+const AUTO = [
+  ["avis","J'ai donné mon avis clairement, dès la première phrase."],
+  ["arg","J'ai justifié mon avis par au moins un argument."],
+  ["ex","J'ai donné un exemple précis."],
+  ["conn","J'ai relié mes phrases par des connecteurs."],
+  ["nuance","J'ai nuancé mon avis (certes… mais, cependant…)."],
+  ["verbes","J'ai vérifié chaque verbe et son sujet."],
+  ["pp","J'ai vérifié les participes passés (être / avoir)."],
+  ["homo","J'ai vérifié les homophones (a / à, et / est, ce / se, leur…)."],
+  ["ponct","J'ai relu la ponctuation et les majuscules."]
+];
+function modelHtml(src){
+  return esc(src).replace(/&lt;&lt;([AREC])\|([\s\S]*?)&gt;&gt;/g, (_, k, t) => `<span class="m-${k}">${t}</span>`);
+}
+
 function viewWriting(id){
   const x = WRIT[id]; if(!x) return `<a class="back" href="#semaine">‹ Ma semaine</a><p>Sujet introuvable.</p>`;
   const st = S.writings[id] || {};
@@ -2621,7 +2738,6 @@ function viewWriting(id){
   <p class="muted">Répondez en <b>3 ou 4 phrases</b>. Donnez clairement votre avis et justifiez-le par au moins un argument, si possible avec un exemple.</p></section>`;
 
   if(busy===id) return head + `<div class="thinking"><i></i>Correction en cours… cela peut prendre jusqu'à une minute.</div>`;
-
   if(st.status==="corrige" && st.result) return head + viewResult(st, id);
 
   const ai = aiUsable();
@@ -2632,15 +2748,34 @@ function viewWriting(id){
     <button class="btn" id="local">${st.local ? "Corriger à nouveau" : "Corriger ma rédaction"}</button>
     ${ai ? `<button class="btn ghost" id="ai">Correction détaillée par l'IA</button>` : ""}
   </div>
-  <p class="muted" style="font-size:.88rem">La correction se fait sur votre téléphone, même sans connexion. Le correcteur automatique du clavier est désactivé : c'est à vous de trouver l'orthographe.</p>
-  <div id="localres">${st.local ? viewLocal(st.local) : ""}</div>`;
+  <p class="muted" style="font-size:.88rem">La correction fonctionne sans connexion. Si vous êtes connecté, l'orthographe et la grammaire sont en plus vérifiées en détail. Le correcteur du clavier est désactivé : c'est à vous de trouver l'orthographe.</p>
+  <div id="localres">${st.local ? viewLocal(st.local, id) : ""}</div>`;
 }
-function viewLocal(lc){
+function viewLocal(lc, id){
+  const st = S.writings[id] || {};
   const row = (ok, t) => `<div class="check"><span class="dot ${ok?"y":"n"}">${ok?"✓":"!"}</span><span>${t}</span></div>`;
   const fs = lc.fondScore ?? [lc.ok3,lc.opinion,lc.arg,lc.exemple,lc.connect,lc.sujet].filter(Boolean).length;
+  const lt = lc.lt || {status:"none"};
+  const pending = lt.status === "pending" && ltBusy === id;
+  const items = formeItems(lc);
+  const ltNote =
+    pending ? `<div class="thinking"><i></i>Vérification de l'orthographe et de la grammaire…</div>`
+    : lt.status === "ok" ? `<p class="muted" style="font-size:.88rem">Orthographe et grammaire vérifiées en détail (LanguageTool), en plus de la vérification sur votre téléphone.</p>`
+    : lt.status === "offline" ? `<div class="notice"><b>Vous êtes hors ligne.</b> Seule la vérification simple a été faite. Une fois connecté, touchez « Corriger à nouveau » pour une vérification complète de l'orthographe et de la grammaire.</div>`
+    : `<div class="notice"><b>Vérification complète indisponible.</b> Seule la vérification simple a été faite. Réessayez plus tard avec « Corriger à nouveau ».</div>`;
+  const ruleLink = r => LESSONS[r] ? ` <a href="#lecon-${r}" class="rlink">Revoir la règle ›</a>` : "";
+  const auto = st.auto || {}, autoN = AUTO.filter(([k]) => auto[k]).length;
+  const model = MODELS[id];
   return `<section class="grades">
     <div class="grade"><span class="eyebrow">Fond</span><span class="big" style="color:var(--accent)">${fs}<small>/6</small></span><span class="muted" style="font-size:.85rem">critères respectés</span></div>
-    <div class="grade"><span class="eyebrow">Forme</span><span class="big" style="color:var(--red)">${lc.warn.length}</span><span class="muted" style="font-size:.85rem">remarque${lc.warn.length>1?"s":""} à vérifier</span></div>
+    <div class="grade"><span class="eyebrow">Forme</span><span class="big" style="color:var(--red)">${pending ? "…" : items.length}</span><span class="muted" style="font-size:.85rem">faute${items.length>1?"s":""} ou remarque${items.length>1?"s":""}</span></div>
+  </section>
+  ${ltNote}
+  ${lt.status === "ok" && lt.matches.length ? `<section class="panel"><h3>Votre texte</h3><p class="hl">${highlightText(lc.text || st.text || "", lt.matches)}</p></section>` : ""}
+  <section class="panel"><h3>Sur la forme</h3>
+  ${items.map(it => `<div class="err"><div class="fix">${it.n ? `<span class="fixnum sm">${it.n}</span>` : ""}<span class="from">${esc(it.extrait)}</span>${it.repl.length ? `<span aria-hidden="true">→</span><span class="to">${it.repl.map(esc).join(" / ")}</span>` : ""}</div>
+    <span class="expl">${esc(it.msg)}</span>${ruleLink(it.r)}</div>`).join("")}
+  ${!items.length && !pending ? row(true, lt.status === "ok" ? "Aucune faute relevée. Bravo !" : "Aucun piège fréquent repéré automatiquement.") : ""}
   </section>
   <section class="panel"><h3>Sur le fond</h3>
   ${row(lc.ok3, `${lc.nb} phrase${lc.nb>1?"s":""} (attendu : 3 ou 4).`)}
@@ -2650,13 +2785,47 @@ function viewLocal(lc){
   ${row(lc.exemple, lc.exemple ? "Vous illustrez par un exemple." : "Ajoutez un exemple : « par exemple… », « c'est le cas de… ».")}
   ${row(lc.connect, lc.connect ? "Vos idées sont reliées par des connecteurs." : "Reliez vos idées : « de plus », « cependant », « c'est pourquoi »…")}
   </section>
-  <section class="panel"><h3>Sur la forme</h3>
-  ${lc.warn.map(w=>row(false, `${esc(w.msg)} <span class="muted">(« ${esc(w.extrait)} »)</span>${LESSONS[w.r] ? ` <a href="#lecon-${w.r}" style="color:var(--accent);font-weight:700">Revoir la règle</a>` : RULE[w.r] ? ` <span class="muted">· règle de la semaine ${RULE[w.r].w}</span>` : ""}`)).join("")}
-  ${!lc.warn.length ? row(true,"Aucun piège fréquent repéré automatiquement.") : ""}
-  <p class="muted" style="font-size:.88rem">Le correcteur hors ligne repère les erreurs les plus fréquentes, pas toutes. Relisez-vous avec la grille ci-dessous.</p>
-  <ul><li>Chaque verbe s'accorde-t-il avec son sujet ?</li><li>a / à, et / est, ou / où, on / ont : faites le test de l'imparfait.</li><li>-é ou -er : remplacez par « vendu / vendre ».</li><li>Avec être, accordez le participe avec le sujet ; avec avoir, seulement si le COD est avant.</li><li>Chaque phrase commence par une majuscule et finit par un point.</li></ul>
-  </section>`;
+  <section class="panel" id="autoeval"><div class="section-title"><h3>Mon auto-évaluation</h3><span class="muted tab" id="autoscore">${autoN}/${AUTO.length}</span></div>
+  <p class="muted" style="font-size:.9rem">Relisez votre texte et cochez honnêtement ce que vous avez fait.</p>
+  ${AUTO.map(([k, l]) => `<label class="auto"><input type="checkbox" id="auto-${id}-${k}" data-auto="${k}" ${auto[k] ? "checked" : ""}><span>${l}</span></label>`).join("")}
+  </section>
+  ${model ? `<section class="panel"><h3>Une réponse modèle</h3>
+  ${st.showModel ? `<p class="model">${modelHtml(model)}</p>
+    <div class="legend mlegend"><span class="m-A">avis</span><span class="m-R">argument</span><span class="m-E">exemple</span><span class="m-C">connecteurs</span></div>
+    <p class="muted" style="font-size:.9rem">Ce n'est qu'une réponse possible : l'avis inverse est tout aussi valable s'il est bien justifié. Retrouvez dans votre texte votre avis, votre argument, votre exemple et vos connecteurs.</p>`
+    : `<p class="muted" style="font-size:.9rem">Comparez votre texte avec une réponse rédigée, où l'avis, l'argument, l'exemple et les connecteurs sont repérés.</p><button class="btn ghost" id="showmodel">Voir la réponse modèle</button>`}
+  </section>` : ""}`;
 }
+function bindLocal(id){
+  document.querySelectorAll("[data-auto]").forEach(cb => cb.addEventListener("change", () => {
+    const st = S.writings[id]; if(!st) return;
+    st.auto = {...(st.auto || {}), [cb.dataset.auto]: cb.checked}; save();
+    $("#autoscore").textContent = `${AUTO.filter(([k]) => st.auto[k]).length}/${AUTO.length}`;
+  }));
+  $("#showmodel")?.addEventListener("click", () => { S.writings[id].showModel = true; save(); showLocal(id); });
+}
+function showLocal(id){
+  const lc = S.writings[id]?.local, box = $("#localres");
+  if(!lc || !box || route() !== "redaction-" + id) return;
+  box.innerHTML = viewLocal(lc, id); bindLocal(id);
+}
+async function runCorrection(id, t){
+  const lc = localCheck(t, WRIT[id].q);
+  lc.text = t;
+  const online = navigator.onLine !== false;
+  lc.lt = online ? {status:"pending"} : {status:"offline"};
+  S.writings[id] = {...(S.writings[id]||{}), text:t, local:lc, status:"verifie", date:Date.now()}; save();
+  ltBusy = online ? id : null;
+  $("#local").textContent = "Corriger à nouveau";
+  showLocal(id);
+  $("#localres").scrollIntoView({behavior:"smooth", block:"start"});
+  if(!online) return;
+  const res = await ltCheck(t);
+  if(ltBusy === id) ltBusy = null;
+  if(S.writings[id]?.local !== lc) return; // une correction plus récente a été lancée
+  lc.lt = res; save(); showLocal(id);
+}
+
 function viewResult(st, id){
   const r = st.result;
   const errs = r.forme.erreurs.map(e=>{
@@ -2692,12 +2861,9 @@ function bindWriting(id){
     ta.addEventListener("input", ()=>{ upd(); const prev = S.writings[id]||{}; S.writings[id] = {...prev, text:ta.value, status: prev.local ? "verifie" : "brouillon"}; save(); });
     $("#local").addEventListener("click", ()=>{
       const t = ta.value.trim(); if(!t){ ta.focus(); return; }
-      const lc = localCheck(t, WRIT[id].q);
-      S.writings[id] = {...(S.writings[id]||{}), text:t, local:lc, status:"verifie", date:Date.now()}; save();
-      $("#local").textContent = "Corriger à nouveau";
-      $("#localres").innerHTML = viewLocal(lc);
-      $("#localres").scrollIntoView({behavior:"smooth", block:"start"});
+      runCorrection(id, t);
     });
+    bindLocal(id);
     $("#ai")?.addEventListener("click", ()=>correct(id, ta.value.trim()));
   }
   $("#rewrite")?.addEventListener("click", ()=>{ S.writings[id] = {...S.writings[id], status:"brouillon", result:null, local:null}; save(); render(); });

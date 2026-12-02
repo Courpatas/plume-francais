@@ -27,7 +27,7 @@ Cependant, le travail étudiant a un coût. {{Quelle|Quel|r6|Accord avec « temp
 
 Les universités commencent à réagir. Certaines proposent des emplois sur le campus, à la bibliothèque ou à l'accueil, avec des horaires compatibles avec les cours. D'autres accordent un statut particulier aux étudiants salariés, qui peuvent ainsi être dispensés de certains contrôles.
 
-Il faudrait donc {{aidé|aider|r2|Après « il faudrait » → infinitif.}} ces étudiants, par exemple en leur proposant des horaires adaptés. Ainsi, chacun pourrait réussir, {{quelque|quel que|r6|Devant « soit » : quel que, en deux mots, accordé avec « sa situation ».}} soit sa situation.`},
+Il faudrait donc {{aidé|aider|r2|Après « il faudrait » → infinitif.}} ces étudiants, par exemple en leur proposant des horaires adaptés. Ainsi, chacun pourrait réussir, {{quelque|quelle que|r6|Devant « soit » : quel que, en deux mots, accordé avec « sa situation » (féminin) → quelle que.}} soit sa situation.`},
 3:{
   titre:"Un service civique pour tous ?",
   texte:`Le gouvernement envisage de rendre le service civique obligatoire pour {{tout|tous|r8|Devant « les jeunes », masculin pluriel → tous.}} les jeunes de dix-huit ans. Les partisans de cette mesure {{affirme|affirment|r7|Le sujet est « les partisans », pluriel.}} qu'elle renforcerait la cohésion sociale.
