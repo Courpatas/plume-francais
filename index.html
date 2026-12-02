@@ -187,7 +187,21 @@ mark{background:none;color:var(--accent);font-weight:700}
 .tok.nope{color:var(--muted);text-decoration:underline dotted;text-underline-offset:3px}
 .tok.found,.tok.missed{padding:1px 4px;cursor:default}
 .tok.found{background:var(--green-soft)}
-.tok.missed{background:var(--amber-soft)}
+.tok.missed{background:var(--red-soft)}
+.tok.half{padding:1px 4px;background:var(--amber-soft)} .tok.half b{color:var(--amber)}
+.tok.sel{background:var(--accent);color:var(--accent-ink);padding:1px 4px}
+.tok.sel sup{font-size:.7em;font-weight:700;margin-right:3px}
+.tok.missed b{color:var(--red)}
+.tsteps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tsteps span{text-align:center;padding:8px 4px;border-radius:11px;border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:.88rem;color:var(--muted)}
+.tsteps span[aria-current="step"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.fixcard{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line)}
+.fixcard .row{align-items:flex-start}
+.fixnum{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:.9rem}
+.ctx{min-width:0;color:var(--muted)} .ctx mark{background:var(--accent-soft);color:var(--ink);font-weight:700;padding:0 3px;border-radius:4px}
+.linkbtn{align-self:flex-start;border:0;background:none;padding:4px 0;color:var(--accent);font-weight:700;font-size:.88rem;text-decoration:underline;text-underline-offset:3px}
+.tlegend{flex-wrap:wrap;gap:8px 14px}
+.tlegend .dots::before{background:none;border-bottom:2px dotted var(--muted);border-radius:0;height:6px}
 .tok s{color:var(--red);text-decoration-thickness:2px}
 .tok.found b{color:var(--green)} .tok.missed b{color:var(--amber)}
 .toast{position:fixed;left:0;right:0;bottom:calc(74px + env(safe-area-inset-bottom,0px));margin:0 auto;width:min(616px,calc(100% - 24px));z-index:30;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);box-shadow:0 8px 28px rgba(20,18,42,.18);font-size:.95rem;line-height:1.45}
@@ -320,8 +334,8 @@ function parseText(w, T){
     const parts = [], re = /\{\{([^}]+)\}\}/g; let last = 0, m;
     while((m = re.exec(p))){
       if(m.index > last) parts.push({txt:p.slice(last, m.index)});
-      const [faux, correct, regle, why] = m[1].split("|");
-      parts.push({err:errs.length}); errs.push({faux, correct, regle, why});
+      const [faux, correct, regle, why, alt] = m[1].split("|");
+      parts.push({err:errs.length}); errs.push({faux, correct, regle, why, alt: alt ? alt.split(";").map(x=>x.trim()) : []});
       last = re.lastIndex;
     }
     if(last < p.length) parts.push({txt:p.slice(last)});
@@ -1858,6 +1872,8 @@ r36:{
 {
 // Textes à corriger : un par semaine, 15 fautes chacun.
 // Une faute s'écrit {{forme fautive|forme correcte|règle|explication}}.
+// Pour accepter d'autres corrections : {{forme fautive|forme correcte|règle|explication|autre;autre}}.
+// Pour les règles r17, r18 et r26, la ponctuation et les majuscules de la correction comptent.
 // Tout le reste du texte doit être parfaitement correct.
 addTexts({
 1:{
@@ -1907,7 +1923,7 @@ Au début, j'étais sceptique. Je pensais que l'outil {{fait|faisait|r12|Verbe p
 
 Aujourd'hui, mon avis a changé. Bien que l'outil {{fait|fasse|r11|Bien que + subjonctif.}} parfois des erreurs, il m'aide à reformuler mes idées. Les premiers résultats de cette expérience {{montre|montrent|r7|Le sujet est « les premiers résultats », pluriel.}} d'ailleurs de réels progrès. Il faut cependant que nous {{restons|restions|r11|Il faut que + subjonctif.}} critiques.
 
-Demain, je {{présenterais|présenterai|r10|Fait prévu → futur : nous présenterons.}} un exposé sur ce thème. Je {{voudrai|voudrais|r10|Souhait exprimé avec politesse → conditionnel.}} montrer que l'intelligence artificielle n'est ni un miracle ni un danger.
+Demain, je {{présenterais|présenterai|r10|Fait prévu → futur : nous présenterons.}} un exposé sur ce thème. Je {{voudrai|voudrais|r10|Souhait exprimé avec politesse → conditionnel.|souhaiterais;aimerais}} montrer que l'intelligence artificielle n'est ni un miracle ni un danger.
 
 Plusieurs camarades m'ont expliqué qu'ils {{ont|avaient|r12|Action antérieure dans le passé → plus-que-parfait.}} déjà triché une fois et qu'ils le {{regrettent|regrettaient|r12|Verbe principal au passé : présent → imparfait.}}.
 
@@ -1922,7 +1938,7 @@ Léa s'est d'abord {{senti|sentie|r13|Elle a senti qui ? elle-même → accord a
 
 À la rentrée suivante, ses cahiers aux couvertures {{oranges|orange|r15|« orange » vient d'un nom → invariable.}} se sont remplis de fiches de révision. Ses professeurs, qu'elle a {{vu|vus|r14|Ce sont les professeurs qui l'encouragent → accord.}} l'encourager sans relâche, l'ont beaucoup aidée. Les efforts qu'elle a {{dus|dû|r14|Le COD « que » est celui de « fournir » → invariable.}} fournir ont fini par payer : ses notes se sont nettement {{amélioré|améliorées|r13|« s'améliorer » : accord avec « ses notes ».}}. Aujourd'hui, elle {{à|a|r1|« avait obtenu » → a.}} obtenu son baccalauréat.
 
-Thomas, lui, s'est {{laissée|laissé|r14|Thomas est masculin ; « laissé » + infinitif peut rester invariable.}} décourager. Ses copies, rendues dans des pochettes {{bleues claires|bleu clair|r15|Couleur composée → invariable.}}, restaient presque vides.
+Thomas, lui, s'est {{laissée|laissé|r14|Thomas est masculin ; « laissé » + infinitif peut rester invariable.|laissé}} décourager. Ses copies, rendues dans des pochettes {{bleues claires|bleu clair|r15|Couleur composée → invariable.}}, restaient presque vides.
 
 Les spécialistes de l'éducation restent divisés sur la question. Pour les uns, une année supplémentaire permet de consolider les bases. Pour les autres, elle coûte cher à la collectivité et décourage les élèves les plus fragiles, qui perdent leurs amis et parfois leur motivation.
 
@@ -1970,13 +1986,13 @@ Toutefois, l'uniforme ne suffit pas : il faut aussi des {{gardes-fous|garde-fous
   titre:"La sélection à l'université",
   texte:`Depuis la réforme, les universités peuvent sélectionner leurs étudiants. De nombreux lycéens se demandent {{est-ce qu'ils|s'ils|r27|Interrogation indirecte : pas de « est-ce que ».}} obtiendront une place. Le gouvernement {{a-il|a-t-il|r27|« -t- » entre deux voyelles.}} eu raison de faire ce choix ?
 
-Les défenseurs de la sélection avancent un argument fort. {{Donc|En effet|r25|On justifie ce qui précède → en effet.}}, trop d'étudiants échouent en première année. Une meilleure orientation éviterait ces échecs. {{Cependant|De plus|r25|On ajoute un argument → de plus.}}, elle permettrait de mieux répartir les moyens.
+Les défenseurs de la sélection avancent un argument fort. {{Donc|En effet|r25|On justifie ce qui précède → en effet.|Effectivement}}, trop d'étudiants échouent en première année. Une meilleure orientation éviterait ces échecs. {{Cependant|De plus|r25|On ajoute un argument → de plus.|En outre;Par ailleurs;Également}}, elle permettrait de mieux répartir les moyens.
 
-{{Par contre|En revanche|r25|« par contre » est familier à l'écrit.}}, ses adversaires dénoncent une injustice. Les lycéens favorisés savent mieux {{qu'est-ce que|ce que|r27|Dans l'indirecte, « qu'est-ce que » devient « ce que ».}} les formations attendent. Les autres sont désavantagés{{. Parce que|, parce que|r26|La subordonnée ne peut pas rester seule : rattachez-la à la principale.}} personne ne les conseille.
+{{Par contre|En revanche|r25|« par contre » est familier à l'écrit.|Cependant;Toutefois;Néanmoins;Pourtant}}, ses adversaires dénoncent une injustice. Les lycéens favorisés savent mieux {{qu'est-ce que|ce que|r27|Dans l'indirecte, « qu'est-ce que » devient « ce que ».}} les formations attendent. Les autres sont désavantagés{{. Parce que|, parce que|r26|La subordonnée ne peut pas rester seule : rattachez-la à la principale.}} personne ne les conseille.
 
-Mon frère a échoué au concours. {{En effet|Par conséquent|r25|C'est une conséquence, pas une justification.}}, il a dû se réorienter. {{Bien qu'il ait été déçu. Il|Bien qu'il ait été déçu, il|r26|La subordonnée ne peut pas rester seule.}} a trouvé une formation qui lui plaît.
+Mon frère a échoué au concours. {{En effet|Par conséquent|r25|C'est une conséquence, pas une justification.|Donc;Ainsi;C'est pourquoi;De ce fait;En conséquence}}, il a dû se réorienter. {{Bien qu'il ait été déçu. Il|Bien qu'il ait été déçu, il|r26|La subordonnée ne peut pas rester seule.}} a trouvé une formation qui lui plaît.
 
-{{Pourquoi on devrait|Pourquoi devrait-on|r27|À l'écrit, utilisez l'inversion du sujet.}} choisir entre justice et efficacité ? Les étudiants que j'ai interrogés {{pense|pensent|r7|Le sujet est « les étudiants », pluriel.}} qu'une sélection est acceptable{{. À condition qu'elle|, à condition qu'elle|r26|La subordonnée ne peut pas rester seule.}} soit transparente. Il faut surtout que chaque lycéen {{peut|puisse|r11|Il faut que + subjonctif.}} être accompagné.
+{{Pourquoi on devrait|Pourquoi devrait-on|r27|À l'écrit, utilisez l'inversion du sujet.|Pourquoi doit-on;Pourquoi faudrait-il}} choisir entre justice et efficacité ? Les étudiants que j'ai interrogés {{pense|pensent|r7|Le sujet est « les étudiants », pluriel.}} qu'une sélection est acceptable{{. À condition qu'elle|, à condition qu'elle|r26|La subordonnée ne peut pas rester seule.}} soit transparente. Il faut surtout que chaque lycéen {{peut|puisse|r11|Il faut que + subjonctif.}} être accompagné.
 
 Certaines universités ont choisi une autre voie. Elles accueillent tous les candidats, mais leur proposent une année de remise à niveau lorsqu'ils en ont besoin. Ce dispositif, encore récent, semble limiter les abandons sans fermer la porte à personne.
 
@@ -1998,15 +2014,15 @@ Plusieurs établissements n'ont pas attendu la réforme. À Bordeaux, par exempl
 Hier, une étudiante m'a expliqué qu'elle {{a arrêté|avait arrêté|r28|Action antérieure dans le passé → plus-que-parfait.}} le basket l'année précédente et qu'elle le regrettait. Elle a ajouté qu'elle reprendrait {{demain|le lendemain|r28|Discours indirect au passé : demain → le lendemain.}}.`},
 11:{
   titre:"La culture générale sert-elle encore ?",
-  texte:`{{Au jour d'aujourd'hui|Aujourd'hui|r31|Redondance : écrivez « aujourd'hui ».}}, toutes les informations sont disponibles sur Internet. {{Ça|Cela|r31|« ça » est familier → cela.}} signifie-t-il que la culture générale ne sert plus à rien ?
+  texte:`{{Au jour d'aujourd'hui|Aujourd'hui|r31|Redondance : écrivez « aujourd'hui ».|De nos jours;À l'heure actuelle}}, toutes les informations sont disponibles sur Internet. {{Ça|Cela|r31|« ça » est familier → cela.|Ceci}} signifie-t-il que la culture générale ne sert plus à rien ?
 
-Pour {{plein de|beaucoup de|r31|« plein de » est familier → beaucoup de.}} jeunes, mémoriser des dates semble inutile. Pourtant, un {{imminent|éminent|r33|= remarquable → éminent.}} historien rappelait récemment que la culture permet de {{pallier aux|pallier les|r32|« pallier » se construit sans préposition.}} lacunes du raisonnement.
+Pour {{plein de|beaucoup de|r31|« plein de » est familier → beaucoup de.|de nombreux;bien des}} jeunes, mémoriser des dates semble inutile. Pourtant, un {{imminent|éminent|r33|= remarquable → éminent.}} historien rappelait récemment que la culture permet de {{pallier aux|pallier les|r32|« pallier » se construit sans préposition.|combler les}} lacunes du raisonnement.
 
 Lors de mon stage {{en Portugal|au Portugal|r32|Pays masculin → au.}}, j'ai compris son importance. Mon tuteur faisait sans cesse référence {{de|à|r32|On fait référence à quelque chose.}} l'histoire du pays. Sans ces connaissances, j'aurais mal interprété la {{conjecture|conjoncture|r33|= situation du moment → conjoncture.}} politique.
 
-Les {{profs|enseignants|r31|Pas d'abréviation familière à l'écrit.}} de mon lycée nous répétaient que la culture générale est un {{truc|atout|r31|« truc » est familier.}} pour les concours. Je me rappelle {{de leurs conseils|leurs conseils|r32|« se rappeler » se construit sans « de ».}}.
+Les {{profs|enseignants|r31|Pas d'abréviation familière à l'écrit.|professeurs}} de mon lycée nous répétaient que la culture générale est un {{truc|atout|r31|« truc » est familier.|avantage;outil;atout majeur;plus}} pour les concours. Je me rappelle {{de leurs conseils|leurs conseils|r32|« se rappeler » se construit sans « de ».}}.
 
-Il ne faut pas confondre culture et accumulation de connaissances. Ce mot, dans son {{acceptation|acception|r33|= sens d'un mot → acception.}} la plus large, désigne la capacité à relier des savoirs. C'est {{super|très|r31|« super » est familier → très.}} important à l'heure où les écrans {{infectent|infestent|r33|= envahir → infester.}} notre quotidien.
+Il ne faut pas confondre culture et accumulation de connaissances. Ce mot, dans son {{acceptation|acception|r33|= sens d'un mot → acception.}} la plus large, désigne la capacité à relier des savoirs. C'est {{super|très|r31|« super » est familier → très.|particulièrement;extrêmement;vraiment}} important à l'heure où les écrans {{infectent|infestent|r33|= envahir → infester.}} notre quotidien.
 
 Il ne s'agit pas pour autant de retenir des listes de dates par cœur. La culture générale consiste plutôt à savoir situer une information, à la comparer avec d'autres et à en mesurer la portée. Internet fournit les faits ; c'est à nous de leur donner du sens.
 
@@ -2023,7 +2039,7 @@ Ma sœur s'est {{inscrit|inscrite|r13|« s'inscrire » : accord avec le sujet f�
 
 Les associations jouent aussi un rôle important. Certaines organisent des rencontres entre lycéennes et femmes scientifiques, pour montrer que ces métiers sont accessibles à toutes. Ces modèles concrets aident les jeunes filles à se projeter dans des carrières qu'elles n'imaginaient pas.
 
-{{Par contre|En revanche|r25|« par contre » est familier à l'écrit.}}, les mentalités évoluent. Cela se voit dans les chiffres : en dix ans, le nombre d'ingénieures {{a augmentée|a augmenté|r3|Avec avoir, pas d'accord avec le sujet.}} de moitié. L'égalité n'est pas encore atteinte, mais elle progresse.`}
+{{Par contre|En revanche|r25|« par contre » est familier à l'écrit.|Cependant;Toutefois;Néanmoins;Pourtant}}, les mentalités évoluent. Cela se voit dans les chiffres : en dix ans, le nombre d'ingénieures {{a augmentée|a augmenté|r3|Avec avoir, pas d'accord avec le sujet.}} de moitié. L'égalité n'est pas encore atteinte, mais elle progresse.`}
 });
 
 }
@@ -2059,7 +2075,7 @@ const lessonDone = id => !!S.lessons[id]?.done;
 // "corrige" (IA) | "verifie" (hors ligne) | "brouillon" | null
 const writingStatus = id => { const v = S.writings[id]; if(!v) return null; if(v.status==="attente") return v.local ? "verifie" : "brouillon"; return v.status || null; };
 const writingDone = id => ["corrige","verifie"].includes(writingStatus(id));
-const textDone = w => !!S.textes[w]?.done;
+const textDone = w => !!(S.textes[w]?.done && S.textes[w]?.phase && TEXTS[w]);
 function weekProgress(w){
   const items = [...RULES.filter(r=>r.w===w).map(r=>lessonDone(r.id)), ...WRITINGS.filter(x=>x.w===w).map(x=>writingDone(x.id)), ...(TEXTS[w] ? [textDone(w)] : [])];
   return items.filter(Boolean).length / items.length;
@@ -2079,11 +2095,10 @@ function writingRuleErrors(id){
   if(st==="verifie" && v.local) return (v.local.warn||[]).map(w=>w.r);
   return null;
 }
-// Fautes non trouvées dans un texte à corriger terminé : elles comptent comme des erreurs sur la règle.
+// Fautes manquées ou mal corrigées dans un texte terminé : elles comptent comme des erreurs sur la règle.
 function textRuleErrors(w){
-  const st = S.textes[w], T = TEXTS[w];
-  if(!st?.done || !T) return null;
-  return T.errs.filter((e,i)=>!st.found.includes(i)).map(e=>e.regle);
+  if(!textDone(w)) return null;
+  return textResult(w).errs.filter(x=>!x.ok).map(x=>x.e.regle);
 }
 function errorsByRule(){
   // erreurs relevées (rédactions et textes à corriger), triées par date, pour chaque règle
@@ -2251,12 +2266,14 @@ function writingItem(x, i){
 }
 function textItem(w){
   const T = TEXTS[w]; if(!T) return "";
-  const st = S.textes[w], n = T.errs.length;
-  const chip = st?.done ? `<span class="chip done">Corrigé · ${st.found.length}/${n} fautes trouvées</span>`
-    : (st?.found?.length || st?.wrong?.length) ? `<span class="chip wait">En cours · ${st.found.length}/${n}</span>`
+  const st = S.textes[w]?.phase ? S.textes[w] : null, n = T.errs.length;
+  const s = k => k > 1 ? "s" : "";
+  const chip = textDone(w) ? (r => `<span class="chip done">Corrigé · ${r.corrected}/${n} fautes bien corrigées</span>`)(textResult(w))
+    : st?.phase === "correction" ? `<span class="chip wait">En cours · correction de ${st.sel.length} mot${s(st.sel.length)}</span>`
+    : st?.sel.length ? `<span class="chip wait">En cours · ${st.sel.length} mot${s(st.sel.length)} sélectionné${s(st.sel.length)}</span>`
     : `<span class="chip todo">À faire · ${n} fautes à trouver</span>`;
   return `<a href="#texte-${w}" class="item hunt"><span class="num">T</span><span class="body">
-    <span class="meta">Texte à corriger · touchez les fautes</span><h3>${esc(T.titre)}</h3><span>${chip}</span></span></a>`;
+    <span class="meta">Texte à corriger · repérer puis corriger</span><h3>${esc(T.titre)}</h3><span>${chip}</span></span></a>`;
 }
 
 function viewWeek(){
@@ -2325,7 +2342,7 @@ function viewProgress(){
   }
   const nW = WRITINGS.filter(x=>writingDone(x.id)).length;
   const tDone = Object.keys(TEXTS).filter(w=>textDone(w)).sort((a,b)=>a-b);
-  const tAvg = tDone.length ? pct(tDone.reduce((s,w)=>s+S.textes[w].found.length/TEXTS[w].errs.length,0)/tDone.length) : 0;
+  const tAvg = tDone.length ? pct(tDone.reduce((s,w)=>{ const r = textResult(w); return s + r.corrected/r.n; },0)/tDone.length) : 0;
   const ver = WRITINGS.filter(x=>writingStatus(x.id)==="verifie" && S.writings[x.id].local).map(x=>S.writings[x.id].local);
   const crit = [["ok3","3 ou 4 phrases"],["opinion","Avis clairement exprimé"],["arg","Avis justifié par un argument"],["exemple","Exemple donné"],["connect","Idées reliées par des connecteurs"]];
   const offline = ver.length ? `<div class="rules">${crit.map(([k,l])=>{ const c = ver.filter(v=>v[k]).length; return `<div class="rule"><span class="t">${l}</span><span class="d">${c} rédaction${c>1?"s":""} sur ${ver.length}</span><span class="chip ${c/ver.length>=.8?"done":c/ver.length>=.5?"wait":"bad"}">${pct(c/ver.length)} %</span></div>`; }).join("")}</div>
@@ -2343,9 +2360,9 @@ function viewProgress(){
     <div class="stat"><span class="big">${tDone.length}<small class="muted">/${Object.keys(TEXTS).length}</small></span><span class="lbl">textes corrigés</span></div>
     <div class="stat"><span class="big">${acq}</span><span class="lbl">règles acquises</span></div>
   </section>
-  <section class="panel"><div class="section-title"><h2>Textes à corriger</h2>${tDone.length?`<span class="muted">${tAvg} % des fautes trouvées en moyenne</span>`:""}</div>
-    ${tDone.length ? `<div class="rules">${tDone.map(w=>{ const st=S.textes[w], n=TEXTS[w].errs.length, r=st.found.length/n;
-      return `<div class="rule"><span class="t">Semaine ${w} · ${esc(TEXTS[w].titre)}</span><span class="d">${st.found.length} fautes trouvées sur ${n} · ${st.wrong.length} mot${st.wrong.length>1?"s":""} touché${st.wrong.length>1?"s":""} sans faute</span><span class="chip ${r>=.8?"done":r>=.5?"wait":"bad"}">${pct(r)} %</span></div>`; }).join("")}</div>`
+  <section class="panel"><div class="section-title"><h2>Textes à corriger</h2>${tDone.length?`<span class="muted">${tAvg} % des fautes bien corrigées en moyenne</span>`:""}</div>
+    ${tDone.length ? `<div class="rules">${tDone.map(w=>{ const R=textResult(w), r=R.corrected/R.n, ws=R.wrongSel.length;
+      return `<div class="rule"><span class="t">Semaine ${w} · ${esc(TEXTS[w].titre)}</span><span class="d">${R.located} repérées · ${R.corrected} bien corrigées sur ${R.n}${ws?` · ${ws} mot${ws>1?"s":""} correct${ws>1?"s":""} sélectionné${ws>1?"s":""}`:""}</span><span class="chip ${r>=.8?"done":r>=.5?"wait":"bad"}">${pct(r)} %</span></div>`; }).join("")}</div>`
       : `<p class="muted">Vos résultats apparaîtront ici après votre premier texte corrigé.</p>`}
   </section>
   <section class="panel"><div class="section-title"><h2>Rédactions</h2>${corr.length?`<span class="muted">moyenne IA fond ${avg("fond")} · forme ${avg("forme")}</span>`:""}</div>${bars}${last.length && ver.length ? offline : ""}</section>
@@ -2451,73 +2468,146 @@ function bindLesson(id){
   $("#retry")?.addEventListener("click",()=>{ quizState = freshQuiz(L); persistQuiz(id); render(); $(".steps")?.scrollIntoView({block:"start"}); });
 }
 
-/* ---- Texte à corriger : on touche les mots fautifs ---- */
-let textToast = null, toastTimer = null;
-function textState(w){ return S.textes[w] ||= {found:[], wrong:[], done:false}; }
+/* ---- Texte à corriger : 1. repérer  2. corriger  3. résultat ---- */
+const STRICT_RULES = ["r17","r18","r26"]; // ponctuation et majuscules comptent pour ces règles
+let textToast = null;
+function textTokens(T){ // les mots du texte, paragraphe par paragraphe ; une faute = une seule unité
+  if(T._tok) return T._tok;
+  let k = 0;
+  T._tok = T.paras.map(parts => parts.flatMap(pt => {
+    if(pt.err != null) return [{key:"e"+pt.err, txt:T.errs[pt.err].faux, err:pt.err}];
+    return pt.txt.split(/(\s+)/).filter(Boolean).map(ch => /^\s+$/.test(ch) ? {sp:ch} : {key:"k"+(k++), txt:ch});
+  }));
+  return T._tok;
+}
+function textState(w){
+  let st = S.textes[w];
+  if(!st || !st.phase) st = S.textes[w] = {phase:"reperage", sel:[], fix:{}, done:false};
+  return st;
+}
+function checkFix(e, val){
+  const N = STRICT_RULES.includes(e.regle) ? normStrict : norm;
+  const v = N(val || ""), goods = [e.correct, ...(e.alt || [])];
+  const ok = goods.some(g => N(g) === v);
+  return {ok, accents: !ok && goods.some(g => noAcc(N(g)) === noAcc(v))};
+}
+function textResult(w){
+  const T = TEXTS[w], st = S.textes[w];
+  if(!T || !st?.phase) return null;
+  const errs = T.errs.map((e, i) => {
+    const key = "e" + i, located = st.sel.includes(key);
+    const c = located ? checkFix(e, st.fix[key] ?? e.faux) : null;
+    return {e, i, located, ok:!!c?.ok, accents:!!c?.accents, given:st.fix[key] ?? e.faux};
+  });
+  return {n:T.errs.length, errs, located:errs.filter(x => x.located).length, corrected:errs.filter(x => x.ok).length,
+    wrongSel:st.sel.filter(k => k[0] === "k")};
+}
+function tokenOrder(T){ const o = {}; let i = 0; for(const p of textTokens(T)) for(const t of p) if(!t.sp) o[t.key] = i++; return o; }
+function contextOf(T, key){
+  for(const p of textTokens(T)){
+    const words = p.filter(t => !t.sp), i = words.findIndex(t => t.key === key);
+    if(i < 0) continue;
+    const a = Math.max(0, i - 5), b = Math.min(words.length, i + 6);
+    return {before:(a > 0 ? "… " : "") + words.slice(a, i).map(t => t.txt).join(" "), word:words[i].txt,
+      after:words.slice(i + 1, b).map(t => t.txt).join(" ") + (b < words.length ? " …" : "")};
+  }
+  return {before:"", word:"", after:""};
+}
 function viewText(w){
   const T = TEXTS[w];
   if(!T) return `<a class="back" href="#semaine">‹ Ma semaine</a><p>Texte introuvable.</p>`;
-  const st = S.textes[w] || {found:[], wrong:[], done:false};
-  const n = T.errs.length, f = st.found.length;
-  let k = 0; // numéro des mots sans faute, stable d'un affichage à l'autre
-  const body = T.paras.map(parts => `<p>${parts.map(pt => {
-    if(pt.err != null){
-      const e = T.errs[pt.err], isF = st.found.includes(pt.err);
-      if(isF || st.done) return `<span class="tok ${isF ? "found" : "missed"}" data-e="${pt.err}"><s>${esc(e.faux)}</s> <b>${esc(e.correct)}</b></span>`;
-      return `<span class="tok" data-e="${pt.err}">${esc(e.faux)}</span>`;
+  const st = S.textes[w]?.phase ? S.textes[w] : {phase:"reperage", sel:[], fix:{}, done:false};
+  const n = T.errs.length, ph = st.phase, R = ph === "bilan" ? textResult(w) : null;
+  const body = textTokens(T).map(p => `<p>${p.map(t => {
+    if(t.sp) return t.sp;
+    const sel = st.sel.includes(t.key);
+    if(ph === "bilan"){
+      if(t.err != null){ const x = R.errs[t.err];
+        return `<span class="tok ${x.ok ? "found" : x.located ? "half" : "missed"}"><s>${esc(x.e.faux)}</s> <b>${esc(x.e.correct)}</b></span>`; }
+      return sel ? `<span class="tok nope" title="Pas de faute ici">${esc(t.txt)}</span>` : esc(t.txt);
     }
-    return pt.txt.split(/(\s+)/).map(ch => {
-      if(!ch || /^\s+$/.test(ch)) return ch;
-      const id = k++;
-      return `<span class="tok${st.wrong.includes(id) ? " nope" : ""}" data-k="${id}">${esc(ch)}</span>`;
-    }).join("");
+    if(ph === "correction") return sel ? `<span class="tok sel"><sup>${st.sel.indexOf(t.key) + 1}</sup>${esc(t.txt)}</span>` : esc(t.txt);
+    return `<span class="tok${sel ? " sel" : ""}" data-key="${t.key}" role="button" aria-pressed="${sel}">${esc(t.txt)}</span>`;
   }).join("")}</p>`).join("");
+  const steps = [["reperage","1. Repérer"],["correction","2. Corriger"],["bilan","3. Résultat"]];
+  const head = `<a class="back" href="#semaine">‹ Ma semaine</a>
+  <section class="stack"><div class="eyebrow">Semaine ${T.w} · texte à corriger</div><h1>${esc(T.titre)}</h1></section>
+  <div class="tsteps">${steps.map(([k, l]) => `<span ${k === ph ? 'aria-current="step"' : ""}>${l}</span>`).join("")}</div>`;
   const ruleLink = r => LESSONS[r] ? `<a href="#lecon-${r}">Revoir : ${esc(RULE[r].t)} ›</a>` : "";
-  let toast = "";
-  if(textToast?.type === "found"){ const e = T.errs[textToast.i];
-    toast = `<div class="toast ok" role="status"><b>Faute trouvée :</b> <s>${esc(e.faux)}</s> → <b class="to">${esc(e.correct)}</b><br><span>${esc(e.why)}</span></div>`; }
-  else if(textToast?.type === "nope") toast = `<div class="toast" role="status"><b>Pas de faute ici.</b> Relisez la phrase et cherchez ailleurs.</div>`;
-  const end = st.done ? `
-    <div class="score"><span class="big">${f}/${n}</span><span>${f===n ? "Bravo, vous avez trouvé toutes les fautes." : `fautes trouvées. Les ${n-f} fautes manquées sont surlignées en orange dans le texte.`} ${st.wrong.length ? `${st.wrong.length} mot${st.wrong.length>1?"s":""} touché${st.wrong.length>1?"s":""} sans faute.` : ""}</span></div>
-    <section class="panel"><h3>La correction</h3>${T.errs.map((e,i)=>`<div class="err">
-      <div class="fix"><span class="chip ${st.found.includes(i)?"done":"wait"}">${st.found.includes(i)?"Trouvée":"Manquée"}</span><span class="from">${esc(e.faux)}</span><span aria-hidden="true">→</span><span class="to">${esc(e.correct)}</span></div>
-      <span class="expl">${esc(e.why)}</span>${ruleLink(e.regle)}</div>`).join("")}</section>
-    <button class="btn ghost" id="treset">Recommencer ce texte</button>`
-    : `<button class="btn ${textToast?.type==="confirm" ? "" : "ghost"}" id="tfinish">${textToast?.type==="confirm" ? `Confirmer : afficher les ${n-f} fautes restantes` : "J'ai fini : voir la correction"}</button>`;
-  return `<a class="back" href="#semaine">‹ Ma semaine</a>
-  <section class="stack"><div class="eyebrow">Semaine ${T.w} · texte à corriger</div><h1>${esc(T.titre)}</h1>
-  <p class="muted">Ce texte contient <b>${n} fautes</b>. Touchez chaque mot qui vous semble faux : la correction apparaît. Attention, un mot correct touché compte comme une erreur.</p></section>
-  <div class="thead"><span><b class="tab">${f}/${n}</b> fautes trouvées</span><span class="muted tab">${st.wrong.length} sans faute</span></div>
-  <div class="meter"><i style="width:${pct(f/n)}%"></i></div>
+
+  if(ph === "reperage") return head + `
+  <p class="muted">Ce texte contient <b>${n} fautes</b>. Touchez chaque mot qui vous semble faux pour le sélectionner ; touchez-le à nouveau pour le retirer. Vous saurez à la fin si vous aviez raison.</p>
+  <div class="thead"><span id="tcount" class="tab"></span><span class="muted">${n} fautes à trouver</span></div>
   <article class="textsheet" id="textbody">${body}</article>
-  ${end}${toast}`;
+  <button class="btn" id="tnext"></button>`;
+
+  if(ph === "correction"){
+    const cards = st.sel.map((key, i) => { const c = contextOf(T, key);
+      return `<div class="fixcard"><div class="row"><span class="fixnum">${i + 1}</span><p class="ctx">${esc(c.before)} <mark>${esc(c.word)}</mark> ${esc(c.after)}</p></div>
+        <input class="typed" data-fix="${key}" value="${esc(st.fix[key] ?? c.word)}" aria-label="Correction du mot ${i + 1}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next">
+        <button class="linkbtn" data-unsel="${key}">Ce mot est correct : le retirer</button></div>`; }).join("");
+    return head + `
+    <p class="muted">Écrivez la forme correcte de chaque mot sélectionné. Le mot fautif est déjà dans la case : modifiez-le. Si vous pensez finalement qu'il est juste, retirez-le.</p>
+    <article class="textsheet">${body}</article>
+    <div class="stack">${cards}</div>
+    <div class="btnrow"><button class="btn ghost" id="tback">‹ Revenir au repérage</button><button class="btn" id="tvalidate">Valider mes corrections</button></div>`;
+  }
+
+  // bilan
+  const msg = R.corrected === n ? "Parfait : toutes les fautes sont trouvées et bien corrigées."
+    : R.corrected / n >= .8 ? "Très bon travail. Relisez les explications des fautes restantes."
+    : R.corrected / n >= .5 ? "C'est un bon début. Revoyez les règles des fautes manquées ou mal corrigées."
+    : "Revoyez les leçons indiquées ci-dessous, puis recommencez ce texte.";
+  const status = x => x.ok ? `<span class="chip done">Bien corrigée</span>` : x.located ? `<span class="chip wait">Repérée, mal corrigée</span>` : `<span class="chip bad">Manquée</span>`;
+  return head + `
+  <div class="score"><span class="big">${R.corrected}/${n}</span><span>fautes bien corrigées · ${R.located}/${n} repérées${R.wrongSel.length ? ` · ${R.wrongSel.length} mot${R.wrongSel.length > 1 ? "s" : ""} correct${R.wrongSel.length > 1 ? "s" : ""} sélectionné${R.wrongSel.length > 1 ? "s" : ""} à tort` : ""}. ${msg}</span></div>
+  <div class="legend tlegend"><span style="--c:var(--green-soft)">bien corrigée</span><span style="--c:var(--amber-soft)">repérée, mal corrigée</span><span style="--c:var(--red-soft)">manquée</span><span class="dots">mot correct sélectionné</span></div>
+  <article class="textsheet">${body}</article>
+  <section class="panel"><h3>La correction, faute par faute</h3>${R.errs.map(x => `<div class="err">
+    <div class="fix">${status(x)}<span class="from">${esc(x.e.faux)}</span><span aria-hidden="true">→</span><span class="to">${esc(x.e.correct)}</span></div>
+    ${x.located && !x.ok ? `<span class="expl">Votre correction : « ${esc(x.given)} »${x.accents ? " (presque : attention aux accents)" : ""}</span>` : ""}
+    <span class="expl">${esc(x.e.why)}</span>${ruleLink(x.e.regle)}</div>`).join("")}</section>
+  ${R.wrongSel.length ? `<section class="panel"><h3>Ces mots étaient corrects</h3><p>${R.wrongSel.map(k => `<span class="chip soon">${esc(contextOf(T, k).word)}</span>`).join(" ")}</p></section>` : ""}
+  <button class="btn ghost" id="treset">Recommencer ce texte</button>`;
 }
 function bindText(w){
   const T = TEXTS[w]; if(!T) return;
-  const show = t => { textToast = t; render(); clearTimeout(toastTimer); if(t && t.type!=="confirm") toastTimer = setTimeout(()=>{ textToast = null; $(".toast")?.remove(); }, t.type==="nope" ? 2500 : 6000); };
-  $("#textbody").addEventListener("click", ev => {
-    const t = ev.target.closest(".tok"); if(!t) return;
-    const st = textState(w);
-    if(t.dataset.e != null){
-      const i = +t.dataset.e;
-      if(!st.done && !st.found.includes(i)){
-        st.found.push(i);
-        if(st.found.length === T.errs.length){ st.done = true; st.date = Date.now(); }
-        save();
-      }
-      show({type:"found", i});
-    } else if(!st.done){
-      const id = +t.dataset.k;
-      if(!st.wrong.includes(id)){ st.wrong.push(id); save(); }
-      show({type:"nope"});
-    }
-  });
-  $("#tfinish")?.addEventListener("click", ()=>{
-    const st = textState(w);
-    if(textToast?.type !== "confirm" && st.found.length < T.errs.length){ show({type:"confirm"}); return; }
-    st.done = true; st.date = Date.now(); save(); show(null); scrollTo(0,0);
-  });
-  $("#treset")?.addEventListener("click", ()=>{ S.textes[w] = {found:[], wrong:[], done:false}; save(); show(null); scrollTo(0,0); });
+  const st = textState(w);
+  if(st.phase === "reperage"){
+    const upd = () => {
+      const c = st.sel.length;
+      $("#tcount").innerHTML = `<b>${c}</b> mot${c > 1 ? "s" : ""} sélectionné${c > 1 ? "s" : ""}`;
+      $("#tnext").textContent = c ? `Passer à la correction (${c} mot${c > 1 ? "s" : ""})` : "Sélectionnez au moins un mot";
+      $("#tnext").disabled = !c;
+    };
+    upd();
+    $("#textbody").addEventListener("click", ev => {
+      const t = ev.target.closest(".tok[data-key]"); if(!t) return;
+      const k = t.dataset.key, i = st.sel.indexOf(k);
+      if(i >= 0) st.sel.splice(i, 1); else st.sel.push(k);
+      save(); t.classList.toggle("sel", i < 0); t.setAttribute("aria-pressed", String(i < 0)); upd();
+    });
+    $("#tnext").addEventListener("click", () => {
+      if(!st.sel.length) return;
+      const o = tokenOrder(T); st.sel.sort((a, b) => o[a] - o[b]);
+      st.phase = "correction"; save(); render(); scrollTo(0, 0);
+    });
+  }
+  if(st.phase === "correction"){
+    const inputs = [...document.querySelectorAll("[data-fix]")];
+    inputs.forEach((inp, i) => {
+      inp.addEventListener("input", () => { st.fix[inp.dataset.fix] = inp.value; save(); });
+      inp.addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); (inputs[i + 1] || $("#tvalidate")).focus(); } });
+    });
+    document.querySelectorAll("[data-unsel]").forEach(b => b.addEventListener("click", () => {
+      const k = b.dataset.unsel; st.sel = st.sel.filter(x => x !== k); delete st.fix[k];
+      if(!st.sel.length) st.phase = "reperage";
+      save(); render();
+    }));
+    $("#tback").addEventListener("click", () => { st.phase = "reperage"; save(); render(); scrollTo(0, 0); });
+    $("#tvalidate").addEventListener("click", () => { st.phase = "bilan"; st.done = true; st.date = Date.now(); save(); render(); scrollTo(0, 0); });
+  }
+  $("#treset")?.addEventListener("click", () => { S.textes[w] = {phase:"reperage", sel:[], fix:{}, done:false}; save(); render(); scrollTo(0, 0); });
 }
 
 /* ---- Rédaction ---- */

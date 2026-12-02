@@ -1,5 +1,7 @@
 // Textes à corriger : un par semaine, 15 fautes chacun.
 // Une faute s'écrit {{forme fautive|forme correcte|règle|explication}}.
+// Pour accepter d'autres corrections : {{forme fautive|forme correcte|règle|explication|autre;autre}}.
+// Pour les règles r17, r18 et r26, la ponctuation et les majuscules de la correction comptent.
 // Tout le reste du texte doit être parfaitement correct.
 addTexts({
 1:{
@@ -49,7 +51,7 @@ Au début, j'étais sceptique. Je pensais que l'outil {{fait|faisait|r12|Verbe p
 
 Aujourd'hui, mon avis a changé. Bien que l'outil {{fait|fasse|r11|Bien que + subjonctif.}} parfois des erreurs, il m'aide à reformuler mes idées. Les premiers résultats de cette expérience {{montre|montrent|r7|Le sujet est « les premiers résultats », pluriel.}} d'ailleurs de réels progrès. Il faut cependant que nous {{restons|restions|r11|Il faut que + subjonctif.}} critiques.
 
-Demain, je {{présenterais|présenterai|r10|Fait prévu → futur : nous présenterons.}} un exposé sur ce thème. Je {{voudrai|voudrais|r10|Souhait exprimé avec politesse → conditionnel.}} montrer que l'intelligence artificielle n'est ni un miracle ni un danger.
+Demain, je {{présenterais|présenterai|r10|Fait prévu → futur : nous présenterons.}} un exposé sur ce thème. Je {{voudrai|voudrais|r10|Souhait exprimé avec politesse → conditionnel.|souhaiterais;aimerais}} montrer que l'intelligence artificielle n'est ni un miracle ni un danger.
 
 Plusieurs camarades m'ont expliqué qu'ils {{ont|avaient|r12|Action antérieure dans le passé → plus-que-parfait.}} déjà triché une fois et qu'ils le {{regrettent|regrettaient|r12|Verbe principal au passé : présent → imparfait.}}.
 
@@ -64,7 +66,7 @@ Léa s'est d'abord {{senti|sentie|r13|Elle a senti qui ? elle-même → accord a
 
 À la rentrée suivante, ses cahiers aux couvertures {{oranges|orange|r15|« orange » vient d'un nom → invariable.}} se sont remplis de fiches de révision. Ses professeurs, qu'elle a {{vu|vus|r14|Ce sont les professeurs qui l'encouragent → accord.}} l'encourager sans relâche, l'ont beaucoup aidée. Les efforts qu'elle a {{dus|dû|r14|Le COD « que » est celui de « fournir » → invariable.}} fournir ont fini par payer : ses notes se sont nettement {{amélioré|améliorées|r13|« s'améliorer » : accord avec « ses notes ».}}. Aujourd'hui, elle {{à|a|r1|« avait obtenu » → a.}} obtenu son baccalauréat.
 
-Thomas, lui, s'est {{laissée|laissé|r14|Thomas est masculin ; « laissé » + infinitif peut rester invariable.}} décourager. Ses copies, rendues dans des pochettes {{bleues claires|bleu clair|r15|Couleur composée → invariable.}}, restaient presque vides.
+Thomas, lui, s'est {{laissée|laissé|r14|Thomas est masculin ; « laissé » + infinitif peut rester invariable.|laissé}} décourager. Ses copies, rendues dans des pochettes {{bleues claires|bleu clair|r15|Couleur composée → invariable.}}, restaient presque vides.
 
 Les spécialistes de l'éducation restent divisés sur la question. Pour les uns, une année supplémentaire permet de consolider les bases. Pour les autres, elle coûte cher à la collectivité et décourage les élèves les plus fragiles, qui perdent leurs amis et parfois leur motivation.
 
@@ -112,13 +114,13 @@ Toutefois, l'uniforme ne suffit pas : il faut aussi des {{gardes-fous|garde-fous
   titre:"La sélection à l'université",
   texte:`Depuis la réforme, les universités peuvent sélectionner leurs étudiants. De nombreux lycéens se demandent {{est-ce qu'ils|s'ils|r27|Interrogation indirecte : pas de « est-ce que ».}} obtiendront une place. Le gouvernement {{a-il|a-t-il|r27|« -t- » entre deux voyelles.}} eu raison de faire ce choix ?
 
-Les défenseurs de la sélection avancent un argument fort. {{Donc|En effet|r25|On justifie ce qui précède → en effet.}}, trop d'étudiants échouent en première année. Une meilleure orientation éviterait ces échecs. {{Cependant|De plus|r25|On ajoute un argument → de plus.}}, elle permettrait de mieux répartir les moyens.
+Les défenseurs de la sélection avancent un argument fort. {{Donc|En effet|r25|On justifie ce qui précède → en effet.|Effectivement}}, trop d'étudiants échouent en première année. Une meilleure orientation éviterait ces échecs. {{Cependant|De plus|r25|On ajoute un argument → de plus.|En outre;Par ailleurs;Également}}, elle permettrait de mieux répartir les moyens.
 
-{{Par contre|En revanche|r25|« par contre » est familier à l'écrit.}}, ses adversaires dénoncent une injustice. Les lycéens favorisés savent mieux {{qu'est-ce que|ce que|r27|Dans l'indirecte, « qu'est-ce que » devient « ce que ».}} les formations attendent. Les autres sont désavantagés{{. Parce que|, parce que|r26|La subordonnée ne peut pas rester seule : rattachez-la à la principale.}} personne ne les conseille.
+{{Par contre|En revanche|r25|« par contre » est familier à l'écrit.|Cependant;Toutefois;Néanmoins;Pourtant}}, ses adversaires dénoncent une injustice. Les lycéens favorisés savent mieux {{qu'est-ce que|ce que|r27|Dans l'indirecte, « qu'est-ce que » devient « ce que ».}} les formations attendent. Les autres sont désavantagés{{. Parce que|, parce que|r26|La subordonnée ne peut pas rester seule : rattachez-la à la principale.}} personne ne les conseille.
 
-Mon frère a échoué au concours. {{En effet|Par conséquent|r25|C'est une conséquence, pas une justification.}}, il a dû se réorienter. {{Bien qu'il ait été déçu. Il|Bien qu'il ait été déçu, il|r26|La subordonnée ne peut pas rester seule.}} a trouvé une formation qui lui plaît.
+Mon frère a échoué au concours. {{En effet|Par conséquent|r25|C'est une conséquence, pas une justification.|Donc;Ainsi;C'est pourquoi;De ce fait;En conséquence}}, il a dû se réorienter. {{Bien qu'il ait été déçu. Il|Bien qu'il ait été déçu, il|r26|La subordonnée ne peut pas rester seule.}} a trouvé une formation qui lui plaît.
 
-{{Pourquoi on devrait|Pourquoi devrait-on|r27|À l'écrit, utilisez l'inversion du sujet.}} choisir entre justice et efficacité ? Les étudiants que j'ai interrogés {{pense|pensent|r7|Le sujet est « les étudiants », pluriel.}} qu'une sélection est acceptable{{. À condition qu'elle|, à condition qu'elle|r26|La subordonnée ne peut pas rester seule.}} soit transparente. Il faut surtout que chaque lycéen {{peut|puisse|r11|Il faut que + subjonctif.}} être accompagné.
+{{Pourquoi on devrait|Pourquoi devrait-on|r27|À l'écrit, utilisez l'inversion du sujet.|Pourquoi doit-on;Pourquoi faudrait-il}} choisir entre justice et efficacité ? Les étudiants que j'ai interrogés {{pense|pensent|r7|Le sujet est « les étudiants », pluriel.}} qu'une sélection est acceptable{{. À condition qu'elle|, à condition qu'elle|r26|La subordonnée ne peut pas rester seule.}} soit transparente. Il faut surtout que chaque lycéen {{peut|puisse|r11|Il faut que + subjonctif.}} être accompagné.
 
 Certaines universités ont choisi une autre voie. Elles accueillent tous les candidats, mais leur proposent une année de remise à niveau lorsqu'ils en ont besoin. Ce dispositif, encore récent, semble limiter les abandons sans fermer la porte à personne.
 
@@ -140,15 +142,15 @@ Plusieurs établissements n'ont pas attendu la réforme. À Bordeaux, par exempl
 Hier, une étudiante m'a expliqué qu'elle {{a arrêté|avait arrêté|r28|Action antérieure dans le passé → plus-que-parfait.}} le basket l'année précédente et qu'elle le regrettait. Elle a ajouté qu'elle reprendrait {{demain|le lendemain|r28|Discours indirect au passé : demain → le lendemain.}}.`},
 11:{
   titre:"La culture générale sert-elle encore ?",
-  texte:`{{Au jour d'aujourd'hui|Aujourd'hui|r31|Redondance : écrivez « aujourd'hui ».}}, toutes les informations sont disponibles sur Internet. {{Ça|Cela|r31|« ça » est familier → cela.}} signifie-t-il que la culture générale ne sert plus à rien ?
+  texte:`{{Au jour d'aujourd'hui|Aujourd'hui|r31|Redondance : écrivez « aujourd'hui ».|De nos jours;À l'heure actuelle}}, toutes les informations sont disponibles sur Internet. {{Ça|Cela|r31|« ça » est familier → cela.|Ceci}} signifie-t-il que la culture générale ne sert plus à rien ?
 
-Pour {{plein de|beaucoup de|r31|« plein de » est familier → beaucoup de.}} jeunes, mémoriser des dates semble inutile. Pourtant, un {{imminent|éminent|r33|= remarquable → éminent.}} historien rappelait récemment que la culture permet de {{pallier aux|pallier les|r32|« pallier » se construit sans préposition.}} lacunes du raisonnement.
+Pour {{plein de|beaucoup de|r31|« plein de » est familier → beaucoup de.|de nombreux;bien des}} jeunes, mémoriser des dates semble inutile. Pourtant, un {{imminent|éminent|r33|= remarquable → éminent.}} historien rappelait récemment que la culture permet de {{pallier aux|pallier les|r32|« pallier » se construit sans préposition.|combler les}} lacunes du raisonnement.
 
 Lors de mon stage {{en Portugal|au Portugal|r32|Pays masculin → au.}}, j'ai compris son importance. Mon tuteur faisait sans cesse référence {{de|à|r32|On fait référence à quelque chose.}} l'histoire du pays. Sans ces connaissances, j'aurais mal interprété la {{conjecture|conjoncture|r33|= situation du moment → conjoncture.}} politique.
 
-Les {{profs|enseignants|r31|Pas d'abréviation familière à l'écrit.}} de mon lycée nous répétaient que la culture générale est un {{truc|atout|r31|« truc » est familier.}} pour les concours. Je me rappelle {{de leurs conseils|leurs conseils|r32|« se rappeler » se construit sans « de ».}}.
+Les {{profs|enseignants|r31|Pas d'abréviation familière à l'écrit.|professeurs}} de mon lycée nous répétaient que la culture générale est un {{truc|atout|r31|« truc » est familier.|avantage;outil;atout majeur;plus}} pour les concours. Je me rappelle {{de leurs conseils|leurs conseils|r32|« se rappeler » se construit sans « de ».}}.
 
-Il ne faut pas confondre culture et accumulation de connaissances. Ce mot, dans son {{acceptation|acception|r33|= sens d'un mot → acception.}} la plus large, désigne la capacité à relier des savoirs. C'est {{super|très|r31|« super » est familier → très.}} important à l'heure où les écrans {{infectent|infestent|r33|= envahir → infester.}} notre quotidien.
+Il ne faut pas confondre culture et accumulation de connaissances. Ce mot, dans son {{acceptation|acception|r33|= sens d'un mot → acception.}} la plus large, désigne la capacité à relier des savoirs. C'est {{super|très|r31|« super » est familier → très.|particulièrement;extrêmement;vraiment}} important à l'heure où les écrans {{infectent|infestent|r33|= envahir → infester.}} notre quotidien.
 
 Il ne s'agit pas pour autant de retenir des listes de dates par cœur. La culture générale consiste plutôt à savoir situer une information, à la comparer avec d'autres et à en mesurer la portée. Internet fournit les faits ; c'est à nous de leur donner du sens.
 
@@ -165,5 +167,5 @@ Ma sœur s'est {{inscrit|inscrite|r13|« s'inscrire » : accord avec le sujet f�
 
 Les associations jouent aussi un rôle important. Certaines organisent des rencontres entre lycéennes et femmes scientifiques, pour montrer que ces métiers sont accessibles à toutes. Ces modèles concrets aident les jeunes filles à se projeter dans des carrières qu'elles n'imaginaient pas.
 
-{{Par contre|En revanche|r25|« par contre » est familier à l'écrit.}}, les mentalités évoluent. Cela se voit dans les chiffres : en dix ans, le nombre d'ingénieures {{a augmentée|a augmenté|r3|Avec avoir, pas d'accord avec le sujet.}} de moitié. L'égalité n'est pas encore atteinte, mais elle progresse.`}
+{{Par contre|En revanche|r25|« par contre » est familier à l'écrit.|Cependant;Toutefois;Néanmoins;Pourtant}}, les mentalités évoluent. Cela se voit dans les chiffres : en dix ans, le nombre d'ingénieures {{a augmentée|a augmenté|r3|Avec avoir, pas d'accord avec le sujet.}} de moitié. L'égalité n'est pas encore atteinte, mais elle progresse.`}
 });
